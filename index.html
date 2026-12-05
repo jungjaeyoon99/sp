@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>중계중 전교 부회장 기호 6번 정재윤</title>
+<meta name="description" content="중계중학교 전교 부회장 기호 6번 정재윤. 소통하는 회장 — 일방적인 회장이 아닌, 함께 만드는 학생회. 공약 제안과 질문을 남겨주세요.">
+<meta name="theme-color" content="#04173d">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="중계중 전교 부회장 기호 6번 정재윤">
+<meta property="og:description" content="소통하는 회장 — 일방적인 회장이 아닌, 함께 만드는 학생회">
+<meta property="og:image" content="jjyphoto.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── 1. 히어로 ───────────────────────────────────────────── -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero__stage">
+    <div class="hero__content" id="heroContent">
+      <p class="hero__eyebrow">중계중학교 학생회 선거</p>
+
+      <div class="hero__photo" id="heroPhoto">
+        <img src="jjyphoto.png" alt="정재윤 후보 사진" decoding="async" fetchpriority="high">
+        <span class="hero__photo-fallback" aria-hidden="true">정재윤</span>
+      </div>
+
+      <h1 class="hero__title" id="hero-title">중계중 전교 부회장 <span class="hero__num">기호 6번</span> 정재윤</h1>
+      <p class="hero__tagline">소통하는 회장 — 일방적인 회장이 아닌, 함께 만드는 학생회</p>
+    </div>
+
+    <p class="hero__hint" aria-hidden="true">아래로 내려보세요 <span>↓</span></p>
+  </div>
+</section>
+
+<!-- ── 2. 발표 자료 ────────────────────────────────────────── -->
+<section class="slides" id="slides" aria-labelledby="slides-title">
+  <div class="slides__viewport">
+    <div class="slides__head">
+      <h2 class="section__title" id="slides-title">발표 자료</h2>
+      <p class="section__desc">옆으로 넘기듯 천천히 내려보세요</p>
+    </div>
+
+    <div class="slides__window">
+      <div class="slides__track" id="slideTrack" role="group" aria-label="발표 슬라이드"></div>
+    </div>
+
+    <div class="slides__foot">
+      <div class="slides__dots" id="slideDots" role="tablist" aria-label="슬라이드 선택"></div>
+      <p class="slides__counter" id="slideCounter" aria-live="polite">1 / 1</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. 공약 제안 ────────────────────────────────────────── -->
+<section class="section" id="pledge" aria-labelledby="pledge-title" hidden>
+  <div class="section__inner">
+    <h2 class="section__title" id="pledge-title">공약 제안</h2>
+    <p class="section__desc">하고 싶은 일을 적어주세요. 실현 가능한지 하나하나 답변 드릴게요.</p>
+
+    <form class="card form" id="pledgeForm" novalidate>
+      <div class="field">
+        <label for="pledgeText">제안 내용 <span class="req">필수</span></label>
+        <textarea id="pledgeText" name="text" rows="4" maxlength="300" required
+          placeholder="예: 점심시간에 반별 배드민턴 대회를 열어주세요!"></textarea>
+        <span class="counter"><span id="pledgeCount">0</span> / 300</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pledgeStudentId">학번 <span class="req">필수</span></label>
+          <input id="pledgeStudentId" name="studentId" type="text" maxlength="20" required
+            autocomplete="off" placeholder="예: 1-2-15">
+        </div>
+        <div class="field">
+          <label for="pledgeAuthor">이름 <span class="opt">선택</span></label>
+          <input id="pledgeAuthor" name="author" type="text" maxlength="20"
+            autocomplete="off" placeholder="익명 가능">
+        </div>
+      </div>
+
+      <p class="notice">제출한 내용은 중복·도배 방지를 위해 학번과 접속 정보와 함께 저장됩니다. 학번은 화면에 공개되지 않습니다.</p>
+
+      <button class="submit" type="submit" id="pledgeSubmit">공약 제안하기</button>
+      <p class="form-status" id="pledgeStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="list" id="pledgeList"></div>
+    <p class="empty" id="pledgeEmpty" hidden>아직 제안된 공약이 없습니다. 첫 번째 제안을 남겨보세요!</p>
+  </div>
+</section>
+
+<!-- ── 4. 질문과 답변 ──────────────────────────────────────── -->
+<section class="section" id="qna" aria-labelledby="qna-title" hidden>
+  <div class="section__inner">
+    <h2 class="section__title" id="qna-title">질문과 답변</h2>
+    <p class="section__desc">궁금한 것을 남겨주세요. 질문을 누르면 답변이 열립니다.</p>
+
+    <form class="card form" id="qnaForm" novalidate>
+      <div class="field">
+        <label for="qnaText">질문 내용 <span class="req">필수</span></label>
+        <textarea id="qnaText" name="text" rows="4" maxlength="300" required
+          placeholder="예: 아침 등교 시간에 하고 싶은 일이 있나요?"></textarea>
+        <span class="counter"><span id="qnaCount">0</span> / 300</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="qnaStudentId">학번 <span class="req">필수</span></label>
+          <input id="qnaStudentId" name="studentId" type="text" maxlength="20" required
+            autocomplete="off" placeholder="예: 2-5-08">
+        </div>
+        <div class="field">
+          <label for="qnaAuthor">이름 <span class="opt">선택</span></label>
+          <input id="qnaAuthor" name="author" type="text" maxlength="20"
+            autocomplete="off" placeholder="익명 가능">
+        </div>
+      </div>
+
+      <p class="notice">제출한 내용은 중복·도배 방지를 위해 학번과 접속 정보와 함께 저장됩니다. 학번은 화면에 공개되지 않습니다.</p>
+
+      <button class="submit" type="submit" id="qnaSubmit">질문하기</button>
+      <p class="form-status" id="qnaStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="qa" id="qnaList"></div>
+    <p class="empty" id="qnaEmpty" hidden>아직 질문이 없습니다. 첫 번째 질문을 남겨보세요!</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <p class="footer__main">중계중학교 전교 부회장 기호 6 정재윤</p>
+  <p class="footer__sub">© 2026 정재윤 · 문의는 후보에게 직접 말을 걸어주세요 :)</p>
+</footer>
+
+<!-- Firebase SDK (compat) → 설정 → 앱 스크립트 순서 유지 -->
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="firebase-config.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>
