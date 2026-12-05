@@ -453,7 +453,8 @@
     function measure() {
       var first = track.querySelector('.slide');
       if (!first) return;
-      var slideWidth = first.getBoundingClientRect().width;
+      // offsetWidth / offsetLeft 는 등장 애니메이션의 transform(scale) 영향을 받지 않습니다.
+      var slideWidth = first.offsetWidth || first.getBoundingClientRect().width;
       var styles = window.getComputedStyle(track);
       var gap = parseFloat(styles.columnGap || styles.gap || '0');
       if (!gap || isNaN(gap)) gap = 0;
@@ -577,6 +578,16 @@
       }
 
       window.addEventListener('resize', onResize);
+
+      // 화면 폭·높이가 바뀌면(회전·창 크기) 다시 잰다.
+      if (typeof window.ResizeObserver === 'function') {
+        var observer = new window.ResizeObserver(function () {
+          measure();
+          onScroll();
+        });
+        observer.observe(section);
+      }
+
       ready = true;
       measure();
       if (reduced) setActive(0);
