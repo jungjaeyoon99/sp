@@ -144,7 +144,9 @@
           revealTarget(entry.target);
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -2% 0px' }
+      // 아래쪽으로 살짝 넓혀, 화면 아래 끝에 붙은 요소(슬라이드 점 등)도
+      // 등장 애니메이션이 잘리지 않고 바로 드러나게 합니다.
+      { threshold: 0.05, rootMargin: '0px 0px 96px 0px' }
     );
 
     var nodes = document.querySelectorAll('[data-reveal]');
