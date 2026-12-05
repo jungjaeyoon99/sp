@@ -144,7 +144,7 @@
           revealTarget(entry.target);
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -2% 0px' }
     );
 
     var nodes = document.querySelectorAll('[data-reveal]');
