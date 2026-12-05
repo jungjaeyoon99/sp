@@ -369,6 +369,7 @@ python -m http.server 8000
 | 관리자 로그인이 `auth/operation-not-allowed` | Authentication → Sign-in method 에서 **이메일/비밀번호** 를 사용 설정 |
 | 관리자 로그인이 `auth/unauthorized-domain` | Authentication → Settings → 승인된 도메인 에 `sp.jjy0205.site` 추가 |
 | 관리자 화면에 "관리자 권한이 없습니다" | 화면에 나온 UID 를 `roles` 에 등록한 뒤 **권한 다시 확인** (8번) |
+| 관리자 콘솔의 목록·스위치가 전부 `PERMISSION_DENIED` | `database.rules.json` 이 콘솔에 게시되지 않음(기본 잠금 규칙 상태) → 5번 규칙 게시 |
 
 ## 13. 고치기 쉬운 것들
 

@@ -90,6 +90,11 @@
       <li>아래 <strong>권한 다시 확인</strong> 을 누릅니다. (로그아웃했다가 다시 로그인해도 됩니다.)</li>
     </ol>
 
+    <p class="hint">
+      공약·질문 목록까지 전부 <code>PERMISSION_DENIED</code> 로 보인다면 <code>roles</code> 문제가 아니라
+      <code>database.rules.json</code> 이 Firebase 콘솔에 아직 게시되지 않은 상태입니다(README 5번).
+    </p>
+
     <button class="btn btn--primary" type="button" id="recheckBtn">권한 다시 확인</button>
     <p class="status" id="deniedStatus" role="status" aria-live="polite"></p>
   </section>
