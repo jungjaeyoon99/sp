@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>관리자 콘솔 · 중계중 전교 부회장 기호 6 정재윤</title>
+<meta name="description" content="기호 6 정재윤 캠페인 사이트 관리자 콘솔. 공약 상태 변경, 질문 답변, 섹션 켜기/끄기.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04173d">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="topbar__brand">
+      <a class="brand" href="../">기호 6 정재윤</a>
+      <span class="brand__tag">관리자 콘솔</span>
+    </div>
+    <div class="topbar__user" id="userBox" hidden>
+      <span class="topbar__email" id="userEmail"></span>
+      <button class="btn btn--ghost btn--tiny" type="button" id="signOutBtn">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- 연결 중 -->
+  <section class="card" id="loadingCard">
+    <p class="muted">Firebase 에 연결하는 중입니다…</p>
+  </section>
+
+  <!-- 설정/SDK 오류 -->
+  <section class="card notice-card" id="fatalCard" hidden>
+    <h1 class="card__title">관리자 콘솔을 열 수 없습니다</h1>
+    <p id="fatalText" class="muted"></p>
+    <p class="muted">페이지를 새로고침한 뒤에도 같으면 <code>firebase-config.js</code> 와 인터넷 연결을 확인해 주세요.</p>
+  </section>
+
+  <!-- 로그인 -->
+  <section class="card" id="loginCard" hidden>
+    <h1 class="card__title">관리자 로그인</h1>
+    <p class="card__desc">
+      Firebase Authentication 의 <strong>이메일/비밀번호</strong> 계정으로 로그인하세요.
+      계정을 새로 만드는 곳은 이 화면이 아니라 <span class="nowrap">Firebase Console → Authentication → Users</span> 입니다.
+    </p>
+
+    <form class="form" id="loginForm" novalidate autocomplete="on">
+      <div class="field">
+        <label for="email">이메일</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="username"
+          spellcheck="false" autocapitalize="off" placeholder="admin@example.com" required>
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+          placeholder="비밀번호" required>
+      </div>
+      <button class="btn btn--primary" type="submit" id="loginBtn">로그인</button>
+      <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="hint">
+      이 페이지는 검색에 나오지 않지만, 주소를 아는 사람은 누구나 열 수 있습니다.
+      실제 권한은 <code>roles</code> 에 등록된 계정만 가지므로 로그인만으로는 아무것도 바꿀 수 없습니다.
+    </p>
+  </section>
+
+  <!-- 관리자 아님 -->
+  <section class="card notice-card" id="deniedCard" hidden>
+    <h1 class="card__title">관리자 권한이 없습니다</h1>
+    <p class="card__desc" id="deniedText">
+      이 계정은 <code>roles</code> 에 관리자로 등록되어 있지 않아서 공약 상태·답변·스위치를 바꿀 수 없습니다.
+    </p>
+
+    <div class="uid-box">
+      <span class="uid-box__label">내 UID</span>
+      <code class="uid-box__value" id="myUid"></code>
+      <button type="button" class="btn btn--tiny" id="copyUidBtn">복사</button>
+    </div>
+    <p class="status" id="copyNote" role="status" aria-live="polite"></p>
+
+    <ol class="steps">
+      <li>Firebase Console → <strong>Realtime Database → 데이터</strong> 탭을 엽니다.</li>
+      <li><code>roles</code> 아래에 둘 중 한 가지를 추가합니다.<br>
+        방법 A: <code>roles/{위 UID}</code> 값 <code>"admin"</code><br>
+        방법 B: <code>roles/admin/{위 UID}</code> 값 <code>true</code></li>
+      <li>아래 <strong>권한 다시 확인</strong> 을 누릅니다. (로그아웃했다가 다시 로그인해도 됩니다.)</li>
+    </ol>
+
+    <button class="btn btn--primary" type="button" id="recheckBtn">권한 다시 확인</button>
+    <p class="status" id="deniedStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 콘솔 -->
+  <div id="console" hidden>
+
+    <section class="card">
+      <h2 class="card__title">기능 스위치</h2>
+      <p class="card__desc">끄면 방문자 사이트에서 그 섹션이 통째로 사라집니다. 바로 반영됩니다.</p>
+
+      <div class="switch-list">
+        <div class="switch-row">
+          <div class="switch-row__text">
+            <span class="switch-row__name">공약 제안</span>
+            <code class="switch-row__path">feature/pledge</code>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="false"
+            aria-label="공약 제안 섹션" id="flagPledge" disabled>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__state" id="flagPledgeState">불러오는 중…</span>
+          </button>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-row__text">
+            <span class="switch-row__name">질문과 답변</span>
+            <code class="switch-row__path">feature/QandA</code>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="false"
+            aria-label="질문과 답변 섹션" id="flagQna" disabled>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__state" id="flagQnaState">불러오는 중…</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="status" id="flagStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title">공약 제안 <span class="count" id="pledgeCount">0</span></h2>
+      </div>
+      <p class="card__desc">최신 제안이 위에 옵니다. 학번과 IP 는 방문자 화면에는 보이지 않습니다.</p>
+      <div class="list" id="pledgeList"></div>
+      <p class="empty" id="pledgeEmpty" hidden>아직 등록된 공약 제안이 없습니다.</p>
+      <p class="status" id="pledgeStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title">질문과 답변 <span class="count" id="qnaCount">0</span></h2>
+      </div>
+      <p class="card__desc">답변을 저장하면 방문자 사이트에 바로 반영됩니다.</p>
+      <div class="list" id="qnaList"></div>
+      <p class="empty" id="qnaEmpty" hidden>아직 등록된 질문이 없습니다.</p>
+      <p class="status" id="qnaStatus" role="status" aria-live="polite"></p>
+    </section>
+
+  </div>
+
+  <p class="foot">중계중학교 전교 부회장 기호 6 정재윤 · 관리자 콘솔</p>
+</main>
+
+<!-- Firebase SDK (compat) → 설정 → 관리자 스크립트 순서 유지 -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

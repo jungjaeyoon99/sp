@@ -1,11 +1,11 @@
 # 기호 6 정재윤 — 캠페인 QR 랜딩 사이트
 
 중계중학교 전교 부회장 기호 6번 정재윤 후보의 **QR 랜딩 페이지**입니다.
-포스터·피켓에 인쇄한 QR 코드를 찍으면 `https://jjy0205.site` 로 열립니다.
+포스터·피켓에 인쇄한 QR 코드를 찍으면 `https://sp.jjy0205.site` 로 열립니다.
 
 - 순수 HTML / CSS / JavaScript (빌드 도구 없음, 프레임워크 없음)
-- Firebase Realtime Database 만 사용 (방문자 로그인 없음)
-- GitHub Pages + 커스텀 도메인 `jjy0205.site`
+- 방문자는 Firebase Realtime Database 만 사용(로그인 없음), 관리자만 Firebase Authentication 으로 로그인
+- GitHub Pages + 커스텀 도메인 `sp.jjy0205.site` (서브도메인이라 CNAME 레코드를 씁니다)
 
 ## 1. 사이트 구성
 
@@ -19,6 +19,9 @@
 3·4번 섹션은 Firebase 의 `feature/pledge`, `feature/QandA` 값이 `true` 일 때만 보입니다.
 `false` 로 바꾸면 사이트에서 섹션 전체가 사라집니다.
 
+관리자용 화면은 사이트 어디에도 링크되어 있지 않은 **<https://sp.jjy0205.site/admin/>** 에 따로 있습니다.
+공약 상태 변경, 질문 답변, 섹션 켜기/끄기를 웹에서 하려면 9번을 보세요.
+
 ## 2. 폴더 구조
 
 ```
@@ -29,7 +32,11 @@ jjy0205-campaign-web/
 ├─ firebase-config.example.js # Firebase 설정 예시 (다른 프로젝트로 옮길 때 복사해서 씀)
 ├─ firebase-config.js         # Firebase 설정값 (jjy-school 프로젝트 값이 이미 들어 있음, 아래 4번 참고)
 ├─ database.rules.json        # Firebase 보안 규칙
-├─ CNAME                      # 커스텀 도메인 (jjy0205.site)
+├─ CNAME                      # 커스텀 도메인 (sp.jjy0205.site)
+├─ admin/
+│  ├─ index.html              # 관리자 콘솔 화면 (/admin/)
+│  ├─ admin.css               # 관리자 콘솔 디자인 (같은 #04173d 테마)
+│  └─ admin.js                # 로그인 · 권한 확인 · 스위치 · 목록 처리
 ├─ jjyphoto.png               # ⚠️ 후보 사진 (직접 추가)
 ├─ slides/
 │  ├─ 1.png                   # ⚠️ 발표 슬라이드 (직접 추가)
@@ -97,6 +104,11 @@ var SLIDES = ['slides/1.png', 'slides/2.png', 'slides/3.png'];
    (기본 규칙을 지우고 통째로 바꾸면 됩니다.) 규칙에 `roles` 블록도 같이 들어 있으니 게시한 뒤
    **8번**을 보고 관리자 계정 UID 를 `roles` 에 등록하세요.
 
+> 관리자 콘솔(9번)을 쓰려면 **Authentication** 도 켜야 합니다.
+> **Authentication → Sign-in method** 에서 **이메일/비밀번호** 를 사용 설정하고,
+> **Authentication → Settings → 승인된 도메인** 에 `sp.jjy0205.site` 를 추가하세요.
+> (승인된 도메인에 없으면 로그인할 때 `auth/unauthorized-domain` 오류가 납니다.)
+
 ## 5. Realtime Database 구조
 
 | 경로 | 값 | 누가 읽나 | 누가 쓰나 |
@@ -146,7 +158,7 @@ var SLIDES = ['slides/1.png', 'slides/2.png', 'slides/3.png'];
 
 - 학번(`studentId`)과 접속 IP(`ip`)는 **제출할 때마다 자동으로 저장**됩니다.
 - 방문자 화면의 목록에는 **이름(또는 익명)과 시간만** 보이고, **학번과 IP 는 표시되지 않습니다.**
-- 관리자 콘솔(따로 만드는 `admin.jjy0205.site` 등)에서는 그대로 읽어서 보여주면 됩니다.
+- 관리자 콘솔(`https://sp.jjy0205.site/admin/`)에서는 그대로 읽어서 보여줍니다.
 
 ```js
 // 관리자 사이트에서 (Firebase Auth 로 로그인한 뒤)
@@ -241,7 +253,7 @@ Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중
 
 ### 8-3. 확인
 
-관리자 사이트(`admin.jjy0205.site` 등)에서 Firebase Auth 로 로그인한 뒤:
+관리자 콘솔(`https://sp.jjy0205.site/admin/`)에서 Firebase Auth 로 로그인한 뒤:
 
 - `qna/{id}/answer` 에 답변을 쓰면 저장되고,
 - `pledges/{id}/status` 를 `possible` / `impossible` 로 바꾸면 저장되고,
@@ -249,35 +261,71 @@ Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중
 
 반대로 `roles` 에 없는 계정(로그인만 한 계정 포함)이 같은 일을 하면 `PERMISSION_DENIED` 가 납니다.
 
-## 9. 공약 상태 바꾸기 / 답변 달기 (관리자)
+## 9. 관리자 콘솔 (`https://sp.jjy0205.site/admin/`)
 
-지금은 Firebase 콘솔에서 직접 하면 됩니다.
+공약 상태 바꾸기, 질문 답변 달기, 섹션 켜기/끄기를 **웹 화면에서** 하려면 관리자 콘솔을 씁니다.
+파일은 `admin/index.html`, `admin/admin.css`, `admin/admin.js` 세 개이고,
+Firebase 설정은 루트의 `firebase-config.js`(`window.FIREBASE_CONFIG`)를 그대로 가져다 씁니다.
+
+### 9-1. 준비 (한 번만)
+
+1. Firebase Console → **Authentication → 시작하기**.
+2. **Sign-in method** 탭 → **이메일/비밀번호** 사용 설정.
+3. **Settings → 승인된 도메인** 에 `sp.jjy0205.site` 가 있는지 확인하고, 없으면 추가합니다.
+4. **Users** 탭 → **사용자 추가** 로 관리자 계정(이메일 + 비밀번호)을 만듭니다.
+5. 그 계정의 **UID** 를 **8번** 방법으로 `roles` 에 등록합니다.
+
+> 관리자 계정을 만드는 화면은 콘솔에 없습니다(누구나 가입할 수 있으면 안 되므로).
+> 계정은 항상 Firebase Console 에서 만듭니다.
+
+### 9-2. 쓰는 법
+
+1. <https://sp.jjy0205.site/admin/> 를 엽니다. (사이트 어디에도 링크되어 있지 않고, 검색에도 나오지 않습니다.)
+2. 이메일/비밀번호로 로그인합니다.
+3. `roles` 에 없는 계정이면 **관리자 권한이 없습니다** 화면이 나오고, 그 계정의 **UID** 가 함께 표시됩니다.
+   그 UID 를 `roles` 에 넣고 **권한 다시 확인** 을 누르면 바로 관리자 화면으로 바뀝니다.
+4. 관리자로 확인되면 세 가지를 할 수 있습니다.
+   - **기능 스위치** — `feature/pledge`, `feature/QandA` 를 각각 켜고 끕니다. 끄면 방문자 사이트에서 그 섹션이 바로 사라집니다.
+   - **공약 제안** — 최신순 목록에서 `가능` / `불가능` / `검토 중` 으로 상태를 바꾸고, `삭제` 로 지웁니다.
+   - **질문과 답변** — 최신순 목록에서 답변을 쓰고 `답변 저장`, 질문 자체는 `삭제`. 답변을 비우고 저장하면 답변이 지워집니다(확인 창이 뜹니다).
+5. 오른쪽 위 **로그아웃** 으로 나갑니다. 같은 브라우저는 로그인 상태가 유지되니, 공용 기기에서는 꼭 로그아웃하세요.
+
+목록의 내용·이름·학번·IP·시각은 전부 `textContent` 로만 그립니다. 제안이나 질문에 HTML·스크립트를 넣어도
+그대로 글자로 보이고 실행되지 않습니다.
+
+### 9-3. 콘솔이 안 될 때 (Firebase 콘솔에서 직접)
 
 1. **Realtime Database → 데이터** 에서 `pledges` → 항목 클릭
 2. `status` 값을 `possible`(가능) 또는 `impossible`(불가능) 로 수정 → 자동 저장
 3. `qna` → 항목 클릭 → `answer` 옆 `+` → 답변 입력
 
 > 콘솔에서 직접 고칠 때는 로그인 상태이므로 규칙에 걸리지 않습니다.
-> `admin.jjy0205.site` 같은 관리자 사이트를 만들 때는 Firebase **Authentication** 으로 로그인하고,
-> 그 계정의 UID 를 `roles` 에 등록해야 수정할 수 있습니다(8번). 로그인만 해서는 안 됩니다.
+> 웹 콘솔(`/admin/`)에서는 Firebase **Authentication** 으로 로그인하고 그 UID 가 `roles` 에 있어야 합니다(8번).
+> 로그인만 해서는 아무것도 바꿀 수 없습니다.
 
 ## 10. GitHub Pages 에 올리기
 
 이 파일들은 이미 저장소 **<https://github.com/jungjaeyoon99/sp>** (`main`) 에 올라가 있고,
-`CNAME` 파일에 `jjy0205.site` 가 들어 있습니다. 저장소에서 남은 일은 Pages 를 켜는 것뿐입니다.
+`CNAME` 파일에 `sp.jjy0205.site` 가 들어 있습니다. 저장소에서 남은 일은 Pages 를 켜는 것뿐입니다.
 
 1. 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `/ (root)`** → Save.
-2. 몇 분 뒤 `https://jjy0205.site` 로 열립니다. (커스텀 도메인은 `CNAME` 파일 덕분에 자동으로 잡힙니다.
-   안 잡히면 Settings → Pages → Custom domain 에 `jjy0205.site` 를 한 번 입력하세요.)
-3. DNS: `jjy0205.site` 의 A 레코드 4개를 GitHub Pages 주소로 맞춥니다.
-   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   (`www` 를 쓸 경우 `CNAME` → `jungjaeyoon99.github.io`)
+2. 몇 분 뒤 `https://sp.jjy0205.site` 로 열립니다. (커스텀 도메인은 `CNAME` 파일 덕분에 자동으로 잡힙니다.
+   안 잡히면 Settings → Pages → Custom domain 에 `sp.jjy0205.site` 를 한 번 입력하세요.)
+3. DNS: `sp` 는 **서브도메인**이라 A 레코드가 아니라 **CNAME 레코드 하나**만 있으면 됩니다.
+   - 이름(호스트): `sp`
+   - 값(대상): `jungjaeyoon99.github.io`
+   - TTL: 기본값 그대로
+
+   > ⚠️ `sp.jjy0205.site` 에 A 레코드를 만들지 마세요. 루트 도메인(`jjy0205.site`)의 A 레코드
+   > (`185.199.108~111.153`)를 그대로 복사하면 GitHub Pages 가 도메인을 확인하지 못합니다.
+   > 서브도메인은 CNAME 만 씁니다. (`www` 도 쓰지 않으므로 A/AAAA 레코드가 필요 없습니다.)
 4. `Enforce HTTPS` 를 켭니다(인증서 발급까지 몇 분~몇 시간 걸릴 수 있습니다).
 
-> ⚠️ 같은 도메인(`jjy0205.site`)은 GitHub Pages 저장소 하나만 쓸 수 있습니다.
-> 다른 저장소가 이미 이 도메인을 쓰고 있다면 그쪽 Custom domain 을 먼저 비워야 합니다.
-> (지금 확인해 보니 `admin.`, `school.`, `link.`, `lol.`, `bot.` 서브도메인만 각각 쓰이고 있고,
-> 맨 도메인 `jjy0205.site` 를 쓰는 저장소는 없습니다.)
+> ⚠️ 같은 주소(`sp.jjy0205.site`)는 GitHub Pages 저장소 하나만 쓸 수 있습니다.
+> 다른 저장소가 이미 이 주소를 Custom domain 으로 쓰고 있다면 그쪽을 먼저 비워야 합니다.
+> (`admin.`, `school.`, `link.`, `lol.`, `bot.` 같은 다른 서브도메인은 각각 다른 저장소가 쓰고 있고,
+> 이 저장소는 `sp.` 를 씁니다. 맨 도메인 `jjy0205.site` 는 지금 GitHub Pages 가 아닌 다른 곳을 가리키므로,
+> QR 코드와 안내 링크는 `https://sp.jjy0205.site` 로 넣어 주세요.)
 
 파일을 직접 다시 올려야 할 때는:
 
@@ -293,11 +341,14 @@ Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중
 ```bash
 cd jjy0205-campaign-web
 python -m http.server 8000
-# 브라우저에서 http://localhost:8000
+# 방문자 사이트: http://localhost:8000
+# 관리자 콘솔:   http://localhost:8000/admin/
 ```
 
 `index.html` 을 그냥 더블클릭해도 되지만, Firebase 와 이미지가 제대로 불러와지도록
 위처럼 작은 서버로 여는 것을 권합니다.
+`localhost` 는 Firebase 의 승인된 도메인에 자동으로 포함되지 않으므로, 로컬에서 관리자 로그인까지
+시험하려면 **Authentication → Settings → 승인된 도메인** 에 `localhost` 를 추가해야 합니다.
 
 ## 12. 자주 나는 문제
 
@@ -312,8 +363,12 @@ python -m http.server 8000
 | 폼을 제출하면 "지금은 제출을 받을 수 없어요" | `firebase-config.js` 가 없거나 값이 예시 그대로임 |
 | IP 가 계속 `unknown` | 광고 차단기·프라이버시 브라우저가 `api.ipify.org` 를 막음 (정상 동작) |
 | 목록이 최신순이 아님 | `.indexOn` 이 규칙에 있는지, `createdAt` 이 숫자인지 확인 |
-| 관리자 사이트에서 답변·상태 변경이 `PERMISSION_DENIED` | 로그인한 계정의 UID 가 `roles` 에 없음 → 8번 보고 등록 |
+| 관리자 콘솔에서 답변·상태 변경이 `PERMISSION_DENIED` | 로그인한 계정의 UID 가 `roles` 에 없음 → 8번 보고 등록 |
 | 방문자 제출은 되는데 관리자만 안 됨 | `roles/{uid}: "admin"` 또는 `roles/admin/{uid}: true` 의 키 이름(UID)이 맞는지 확인 |
+| 관리자 로그인이 `auth/invalid-credential` | Firebase Authentication → Users 에 그 이메일 계정이 있는지, 비밀번호가 맞는지 확인 |
+| 관리자 로그인이 `auth/operation-not-allowed` | Authentication → Sign-in method 에서 **이메일/비밀번호** 를 사용 설정 |
+| 관리자 로그인이 `auth/unauthorized-domain` | Authentication → Settings → 승인된 도메인 에 `sp.jjy0205.site` 추가 |
+| 관리자 화면에 "관리자 권한이 없습니다" | 화면에 나온 UID 를 `roles` 에 등록한 뒤 **권한 다시 확인** (8번) |
 
 ## 13. 고치기 쉬운 것들
 
@@ -325,6 +380,9 @@ python -m http.server 8000
 | 하단 문의 문구 | `index.html` | `.footer` |
 | 한 번에 보여줄 목록 개수 | `app.js` | `var MAX_FEED = 100;` |
 | 연속 제출 제한 시간 | `app.js` | `var SUBMIT_COOLDOWN_MS = 30000;` |
+| 관리자 콘솔 색·여백 | `admin/admin.css` | 맨 위 `:root` 안의 값들 |
+| 관리자 콘솔 문구 | `admin/index.html` | 각 `.card__title`, `.card__desc` |
+| 관리자 판정 기준 | `admin/admin.js` | `checkAdmin()` (지금은 `roles` 만 봄) |
 
 ---
 
