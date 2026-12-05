@@ -467,8 +467,8 @@ html.js-reveal [data-reveal].is-revealed {
 
 .slides {
   position: relative;
-  height: calc(100vh - var(--banner-h) + (var(--slide-count, 1) - 1) * 62vh);
-  height: calc(100svh - var(--banner-h) + (var(--slide-count, 1) - 1) * 62svh);
+  height: calc(100vh - var(--banner-h) + max(18vh, (var(--slide-count, 1) - 1) * 62vh));
+  height: calc(100svh - var(--banner-h) + max(18svh, (var(--slide-count, 1) - 1) * 62svh));
 }
 
 .slides__viewport {
@@ -1008,8 +1008,8 @@ textarea {
   }
 
   .slides {
-    height: calc(100vh - var(--banner-h) + (var(--slide-count, 1) - 1) * 58vh);
-    height: calc(100svh - var(--banner-h) + (var(--slide-count, 1) - 1) * 58svh);
+    height: calc(100vh - var(--banner-h) + max(16vh, (var(--slide-count, 1) - 1) * 58vh));
+    height: calc(100svh - var(--banner-h) + max(16svh, (var(--slide-count, 1) - 1) * 58svh));
   }
 
   .slides__viewport {
