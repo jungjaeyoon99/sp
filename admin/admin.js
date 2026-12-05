@@ -23,6 +23,22 @@
 
   var MAX_ANSWER = 2000;
 
+  var MAX_SITE_TEXT = 120;
+  var MAX_PLEDGE_TEXT = 120;
+  var MAX_MAIN_PLEDGES = 12;
+  var MAX_ACCESS_ROWS = 200;
+
+  var DEFAULT_SITE_TEXT = {
+    topText: '기호 6번 정재윤',
+    bottomText: '크리스마스엔 기호 6번 정재윤',
+  };
+
+  var DEFAULT_MAIN_PLEDGES = [
+    '중계 온(ON) — 학습·소통 통합 웹 플랫폼',
+    '전교생 배드민턴 리그 개최',
+    '빈 교실 활용 학생 자습실 운영',
+  ];
+
   var FLAGS = [
     { key: 'pledge', name: '공약 제안', button: 'flagPledge', state: 'flagPledgeState' },
     { key: 'QandA', name: '질문과 답변', button: 'flagQna', state: 'flagQnaState' },
@@ -91,6 +107,9 @@
   var currentUser = null;
   var roleCheckToken = 0;
   var watchers = []; // { ref, event, cb }
+
+  var siteText = { topText: null, bottomText: null };
+  var mainPledges = [];
 
   var els = {};
 
@@ -186,6 +205,28 @@
     els.qnaEmpty = $('qnaEmpty');
     els.qnaCount = $('qnaCount');
     els.qnaStatus = $('qnaStatus');
+
+    els.settingsForm = $('settingsForm');
+    els.topTextInput = $('topTextInput');
+    els.bottomTextInput = $('bottomTextInput');
+    els.settingsSave = $('settingsSave');
+    els.settingsReset = $('settingsReset');
+    els.settingsStatus = $('settingsStatus');
+
+    els.mainPledgeEditor = $('mainPledgeEditor');
+    els.mainPledgeCount = $('mainPledgeCount');
+    els.mainPledgeAdd = $('mainPledgeAdd');
+    els.mainPledgeSave = $('mainPledgeSave');
+    els.mainPledgeReset = $('mainPledgeReset');
+    els.mainPledgeStatus = $('mainPledgeStatus');
+
+    els.accessList = $('accessList');
+    els.accessEmpty = $('accessEmpty');
+    els.accessCount = $('accessCount');
+    els.accessTotal = $('accessTotal');
+    els.accessUnique = $('accessUnique');
+    els.accessClear = $('accessClear');
+    els.accessStatus = $('accessStatus');
   }
 
   /* ─────────────── 이벤트 ─────────────── */
@@ -195,6 +236,13 @@
     els.signOutBtn.addEventListener('click', onSignOut);
     els.recheckBtn.addEventListener('click', onRecheck);
     els.copyUidBtn.addEventListener('click', onCopyUid);
+
+    if (els.settingsForm) els.settingsForm.addEventListener('submit', onSettingsSubmit);
+    if (els.settingsReset) els.settingsReset.addEventListener('click', onSettingsReset);
+    if (els.mainPledgeAdd) els.mainPledgeAdd.addEventListener('click', onMainPledgeAdd);
+    if (els.mainPledgeSave) els.mainPledgeSave.addEventListener('click', onMainPledgeSave);
+    if (els.mainPledgeReset) els.mainPledgeReset.addEventListener('click', onMainPledgeReset);
+    if (els.accessClear) els.accessClear.addEventListener('click', onAccessClear);
 
     FLAGS.forEach(function (flag) {
       var button = $(flag.button);
@@ -333,11 +381,25 @@
       els.myUid.textContent = '';
       els.pledgeList.textContent = '';
       els.qnaList.textContent = '';
+      if (els.topTextInput) els.topTextInput.value = '';
+      if (els.bottomTextInput) els.bottomTextInput.value = '';
+      if (els.mainPledgeEditor) els.mainPledgeEditor.textContent = '';
+      if (els.mainPledgeCount) els.mainPledgeCount.textContent = '0';
+      if (els.accessList) els.accessList.textContent = '';
+      if (els.accessCount) els.accessCount.textContent = '0';
+      if (els.accessTotal) els.accessTotal.textContent = '0';
+      if (els.accessUnique) els.accessUnique.textContent = '0';
+      if (els.accessEmpty) els.accessEmpty.hidden = true;
+      siteText = { topText: null, bottomText: null };
+      mainPledges = [];
       setStatus(els.loginStatus, '');
       setStatus(els.deniedStatus, '');
       setStatus(els.flagStatus, '');
       setStatus(els.pledgeStatus, '');
       setStatus(els.qnaStatus, '');
+      setStatus(els.settingsStatus, '');
+      setStatus(els.mainPledgeStatus, '');
+      setStatus(els.accessStatus, '');
       showOnly('login');
       return;
     }
@@ -417,6 +479,10 @@
     FLAGS.forEach(function (flag) {
       watchFlag(flag);
     });
+
+    watchSettings();
+    watchMainPledges();
+    watchAccess();
 
     watchList({
       path: 'pledges',
@@ -758,6 +824,401 @@
       .catch(function (err) {
         button.disabled = false;
         setStatus(els.qnaStatus, '답변을 저장하지 못했습니다. ' + describeError(err), 'error');
+      });
+  }
+
+  /* ─────────────── 사이트 문구 설정 (settings/topText, bottomText) ─────────────── */
+
+  function watchSettings() {
+    watchSiteText('topText', els.topTextInput);
+    watchSiteText('bottomText', els.bottomTextInput);
+  }
+
+  function watchSiteText(key, input) {
+    var ref = db.ref('settings/' + key);
+    var cb = function (snapshot) {
+      var value = snapshot.val();
+      siteText[key] = typeof value === 'string' && value.trim() ? value : null;
+      if (!input) return;
+      if (document.activeElement === input) return; // 입력 중에는 덮어쓰지 않음
+      input.value = siteText[key] || '';
+    };
+
+    ref.on(
+      'value',
+      cb,
+      function (err) {
+        setStatus(els.settingsStatus, '사이트 문구를 읽지 못했습니다. ' + describeError(err), 'error');
+      }
+    );
+
+    watchers.push({ ref: ref, event: 'value', cb: cb });
+  }
+
+  function settingsPayload() {
+    var top = els.topTextInput ? String(els.topTextInput.value || '').trim() : '';
+    var bottom = els.bottomTextInput ? String(els.bottomTextInput.value || '').trim() : '';
+    return {
+      topText: top ? top.slice(0, MAX_SITE_TEXT) : null,
+      bottomText: bottom ? bottom.slice(0, MAX_SITE_TEXT) : null,
+    };
+  }
+
+  function onSettingsSubmit(event) {
+    event.preventDefault();
+    if (!db) return;
+
+    var top = els.topTextInput ? String(els.topTextInput.value || '').trim() : '';
+    var bottom = els.bottomTextInput ? String(els.bottomTextInput.value || '').trim() : '';
+
+    if (top.length > MAX_SITE_TEXT || bottom.length > MAX_SITE_TEXT) {
+      setStatus(els.settingsStatus, '문구는 각각 ' + MAX_SITE_TEXT + '자까지 쓸 수 있습니다.', 'error');
+      return;
+    }
+
+    if (els.settingsSave) els.settingsSave.disabled = true;
+    setStatus(els.settingsStatus, '문구를 저장하는 중…');
+
+    db.ref('settings')
+      .update(settingsPayload())
+      .then(function () {
+        setStatus(els.settingsStatus, '문구를 저장했습니다. 방문자 사이트에 바로 반영됩니다.', 'ok');
+      })
+      .catch(function (err) {
+        setStatus(els.settingsStatus, '문구를 저장하지 못했습니다. ' + describeError(err), 'error');
+      })
+      .then(function () {
+        if (els.settingsSave) els.settingsSave.disabled = false;
+      });
+  }
+
+  function onSettingsReset() {
+    if (!db) return;
+    if (!window.confirm('맨 위 띠와 맨 아래 문구를 기본 문구로 되돌릴까요?')) return;
+
+    if (els.topTextInput) els.topTextInput.value = '';
+    if (els.bottomTextInput) els.bottomTextInput.value = '';
+    if (els.settingsSave) els.settingsSave.disabled = true;
+    setStatus(els.settingsStatus, '기본 문구로 되돌리는 중…');
+
+    db.ref('settings')
+      .update({ topText: null, bottomText: null })
+      .then(function () {
+        setStatus(
+          els.settingsStatus,
+          '기본 문구로 되돌렸습니다. (위: ' + DEFAULT_SITE_TEXT.topText + ' / 아래: ' + DEFAULT_SITE_TEXT.bottomText + ')',
+          'ok'
+        );
+      })
+      .catch(function (err) {
+        setStatus(els.settingsStatus, '되돌리지 못했습니다. ' + describeError(err), 'error');
+      })
+      .then(function () {
+        if (els.settingsSave) els.settingsSave.disabled = false;
+      });
+  }
+
+  /* ─────────────── 주요 공약 (settings/mainPledges) ─────────────── */
+
+  function normalizePledgeList(value) {
+    var raw = [];
+    if (Array.isArray(value)) {
+      raw = value.slice();
+    } else if (value && typeof value === 'object') {
+      Object.keys(value)
+        .sort(function (a, b) {
+          return Number(a) - Number(b);
+        })
+        .forEach(function (key) {
+          raw.push(value[key]);
+        });
+    }
+
+    var out = [];
+    raw.forEach(function (entry) {
+      var text = '';
+      if (typeof entry === 'string') {
+        text = entry.trim();
+      } else if (entry && typeof entry === 'object') {
+        text = typeof entry.title === 'string' ? entry.title.trim() : '';
+        if (!text && typeof entry.desc === 'string') text = entry.desc.trim();
+      }
+      if (text) out.push(text.slice(0, MAX_PLEDGE_TEXT));
+    });
+
+    return out.slice(0, MAX_MAIN_PLEDGES);
+  }
+
+  function watchMainPledges() {
+    var ref = db.ref('settings/mainPledges');
+    var cb = function (snapshot) {
+      mainPledgesSetup(normalizePledgeList(snapshot.val()));
+    };
+
+    ref.on(
+      'value',
+      cb,
+      function (err) {
+        setStatus(els.mainPledgeStatus, '주요 공약을 읽지 못했습니다. ' + describeError(err), 'error');
+      }
+    );
+
+    watchers.push({ ref: ref, event: 'value', cb: cb });
+  }
+
+  function mainPledgesSetup(list) {
+    mainPledges = list;
+    if (editorActive()) return;
+    renderPledgeEditor(list);
+  }
+
+  function editorActive() {
+    var editor = els.mainPledgeEditor;
+    if (!editor) return false;
+    var node = document.activeElement;
+    while (node) {
+      if (node === editor) return true;
+      node = node.parentNode;
+    }
+    return false;
+  }
+
+  function renderPledgeEditor(list) {
+    var editor = els.mainPledgeEditor;
+    if (!editor) return;
+
+    editor.textContent = '';
+
+    if (!list.length) {
+      editor.appendChild(
+        el('p', 'pledge-edit__empty', '공약이 없습니다. 아래 “+ 공약 추가”로 하나씩 적어 보세요.')
+      );
+    }
+
+    list.forEach(function (text, index) {
+      editor.appendChild(buildPledgeRow(text, index));
+    });
+
+    updatePledgeNumbers();
+  }
+
+  function buildPledgeRow(text, index) {
+    var row = el('div', 'pledge-edit__row');
+    row.appendChild(el('span', 'pledge-edit__num', index + 1 + '.'));
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = MAX_PLEDGE_TEXT;
+    input.value = text || '';
+    input.placeholder = '예) 전교생 배드민턴 리그 개최';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-label', index + 1 + '번 공약');
+
+    var remove = el('button', 'pledge-edit__remove', '삭제');
+    remove.type = 'button';
+    remove.addEventListener('click', function () {
+      var rowNode = remove.parentNode;
+      if (rowNode && rowNode.parentNode) rowNode.parentNode.removeChild(rowNode);
+      updatePledgeNumbers();
+    });
+
+    row.appendChild(input);
+    row.appendChild(remove);
+    return row;
+  }
+
+  function pledgeRows() {
+    var editor = els.mainPledgeEditor;
+    return editor ? editor.querySelectorAll('.pledge-edit__row') : [];
+  }
+
+  function updatePledgeNumbers() {
+    var rows = pledgeRows();
+    Array.prototype.forEach.call(rows, function (row, index) {
+      var num = row.querySelector('.pledge-edit__num');
+      if (num) num.textContent = index + 1 + '.';
+      var input = row.querySelector('input');
+      if (input) input.setAttribute('aria-label', index + 1 + '번 공약');
+    });
+    if (els.mainPledgeCount) els.mainPledgeCount.textContent = String(rows.length);
+  }
+
+  function onMainPledgeAdd() {
+    var editor = els.mainPledgeEditor;
+    if (!editor) return;
+
+    var rows = pledgeRows();
+    if (rows.length >= MAX_MAIN_PLEDGES) {
+      setStatus(els.mainPledgeStatus, '공약은 최대 ' + MAX_MAIN_PLEDGES + '개까지 넣을 수 있습니다.', 'error');
+      return;
+    }
+
+    var placeholder = editor.querySelector('.pledge-edit__empty');
+    if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+
+    editor.appendChild(buildPledgeRow('', rows.length));
+    updatePledgeNumbers();
+
+    var inputs = editor.querySelectorAll('input');
+    var last = inputs[inputs.length - 1];
+    if (last && last.focus) last.focus();
+  }
+
+  function collectPledgeValues() {
+    var values = [];
+    Array.prototype.forEach.call(pledgeRows(), function (row) {
+      var input = row.querySelector('input');
+      if (!input) return;
+      var text = String(input.value || '').trim().slice(0, MAX_PLEDGE_TEXT);
+      if (text) values.push(text);
+    });
+    return values.slice(0, MAX_MAIN_PLEDGES);
+  }
+
+  function onMainPledgeSave() {
+    if (!db) return;
+
+    var values = collectPledgeValues();
+
+    if (els.mainPledgeSave) els.mainPledgeSave.disabled = true;
+    setStatus(els.mainPledgeStatus, '주요 공약을 저장하는 중…');
+
+    var write = values.length
+      ? db.ref('settings/mainPledges').set(values)
+      : db.ref('settings/mainPledges').remove();
+
+    write
+      .then(function () {
+        mainPledges = values.slice();
+        setStatus(
+          els.mainPledgeStatus,
+          values.length
+            ? '주요 공약 ' + values.length + '개를 저장했습니다. 방문자 화면에 바로 반영됩니다.'
+            : '공약을 모두 지웠습니다. 방문자 화면에는 기본 공약이 보입니다.',
+          'ok'
+        );
+      })
+      .catch(function (err) {
+        setStatus(els.mainPledgeStatus, '주요 공약을 저장하지 못했습니다. ' + describeError(err), 'error');
+      })
+      .then(function () {
+        if (els.mainPledgeSave) els.mainPledgeSave.disabled = false;
+      });
+  }
+
+  function onMainPledgeReset() {
+    if (!db) return;
+    if (!window.confirm('주요 공약을 기본 3개로 되돌릴까요?')) return;
+
+    if (els.mainPledgeSave) els.mainPledgeSave.disabled = true;
+    setStatus(els.mainPledgeStatus, '기본 공약으로 되돌리는 중…');
+
+    db.ref('settings/mainPledges')
+      .set(DEFAULT_MAIN_PLEDGES.slice())
+      .then(function () {
+        renderPledgeEditor(DEFAULT_MAIN_PLEDGES.slice());
+        setStatus(els.mainPledgeStatus, '기본 공약 3개로 되돌렸습니다.', 'ok');
+      })
+      .catch(function (err) {
+        setStatus(els.mainPledgeStatus, '되돌리지 못했습니다. ' + describeError(err), 'error');
+      })
+      .then(function () {
+        if (els.mainPledgeSave) els.mainPledgeSave.disabled = false;
+      });
+  }
+
+  /* ─────────────── 접속 기록 (access) ─────────────── */
+
+  function watchAccess() {
+    var ref = db.ref('access');
+    var cb = function (snapshot) {
+      var items = [];
+      snapshot.forEach(function (child) {
+        var value = child.val() || {};
+        items.push({
+          id: child.key,
+          ip: typeof value.ip === 'string' && value.ip.trim() ? value.ip.trim() : 'unknown',
+          createdAt: typeof value.createdAt === 'number' ? value.createdAt : null,
+        });
+      });
+
+      items.sort(function (a, b) {
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      var unique = {};
+      items.forEach(function (item) {
+        unique[item.ip] = true;
+      });
+
+      if (els.accessTotal) els.accessTotal.textContent = String(items.length);
+      if (els.accessUnique) els.accessUnique.textContent = String(Object.keys(unique).length);
+      if (els.accessCount) els.accessCount.textContent = String(items.length);
+
+      if (els.accessList) {
+        els.accessList.textContent = '';
+        items.slice(0, MAX_ACCESS_ROWS).forEach(function (item) {
+          els.accessList.appendChild(renderAccess(item));
+        });
+      }
+      if (els.accessEmpty) els.accessEmpty.hidden = items.length > 0;
+      setStatus(els.accessStatus, '');
+    };
+
+    ref.on(
+      'value',
+      cb,
+      function (err) {
+        if (els.accessList) {
+          els.accessList.textContent = '';
+          els.accessList.appendChild(
+            el('p', 'empty', '접속 기록을 불러오지 못했습니다. 관리자 권한과 규칙 게시 여부를 확인해 주세요.')
+          );
+        }
+        if (els.accessEmpty) els.accessEmpty.hidden = true;
+        if (els.accessTotal) els.accessTotal.textContent = '0';
+        if (els.accessUnique) els.accessUnique.textContent = '0';
+        if (els.accessCount) els.accessCount.textContent = '0';
+        setStatus(els.accessStatus, describeError(err), 'error');
+      }
+    );
+
+    watchers.push({ ref: ref, event: 'value', cb: cb });
+  }
+
+  function renderAccess(item) {
+    var row = el('article', 'item item--access');
+    row.appendChild(el('p', 'item__text item__text--mono', item.ip));
+
+    var meta = el('div', 'meta');
+    meta.appendChild(metaPair('접속 시각', formatDate(item.createdAt)));
+    row.appendChild(meta);
+    return row;
+  }
+
+  function onAccessClear() {
+    if (!db) return;
+
+    var count = els.accessCount ? els.accessCount.textContent : '';
+    var ok = window.confirm(
+      '접속 기록 ' + count + '건을 모두 지울까요?\n되돌릴 수 없습니다.'
+    );
+    if (!ok) return;
+
+    if (els.accessClear) els.accessClear.disabled = true;
+    setStatus(els.accessStatus, '접속 기록을 지우는 중…');
+
+    db.ref('access')
+      .remove()
+      .then(function () {
+        setStatus(els.accessStatus, '접속 기록을 모두 지웠습니다.', 'ok');
+      })
+      .catch(function (err) {
+        setStatus(els.accessStatus, '지우지 못했습니다. ' + describeError(err), 'error');
+      })
+      .then(function () {
+        if (els.accessClear) els.accessClear.disabled = false;
       });
   }
 

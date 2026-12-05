@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>관리자 콘솔 · 중계중 전교 부회장 기호 6 정재윤</title>
-<meta name="description" content="기호 6 정재윤 캠페인 사이트 관리자 콘솔. 공약 상태 변경, 질문 답변, 섹션 켜기/끄기.">
+<meta name="description" content="기호 6 정재윤 캠페인 사이트 관리자 콘솔. 공약 상태 변경, 질문 답변, 섹션 켜기/끄기, 사이트 문구 설정.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#04173d">
 <meta name="color-scheme" content="dark">
@@ -133,6 +133,83 @@
       </div>
 
       <p class="status" id="flagStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">사이트 문구 설정</h2>
+      <p class="card__desc">
+        방문자 사이트 맨 위에 항상 떠 있는 띠와, 페이지 맨 아래 문구입니다. 저장하면 방문자 화면에 바로 반영됩니다.
+        비우고 저장하면 기본 문구로 돌아갑니다.
+      </p>
+
+      <form class="form" id="settingsForm" novalidate>
+        <div class="field">
+          <label for="topTextInput">맨 위 띠 문구</label>
+          <input id="topTextInput" name="topText" type="text" maxlength="120" autocomplete="off"
+            spellcheck="false" placeholder="기호 6번 정재윤">
+          <span class="field__hint"><code>settings/topText</code> · 120자까지 · 기본값 “기호 6번 정재윤”</span>
+        </div>
+
+        <div class="field">
+          <label for="bottomTextInput">맨 아래 문구</label>
+          <input id="bottomTextInput" name="bottomText" type="text" maxlength="120" autocomplete="off"
+            spellcheck="false" placeholder="크리스마스엔 기호 6번 정재윤">
+          <span class="field__hint"><code>settings/bottomText</code> · 120자까지 · 기본값 “크리스마스엔 기호 6번 정재윤”</span>
+        </div>
+
+        <div class="settings__buttons">
+          <button class="btn btn--primary" type="submit" id="settingsSave">문구 저장</button>
+          <button class="btn btn--ghost" type="button" id="settingsReset">기본 문구로 되돌리기</button>
+        </div>
+        <p class="status" id="settingsStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title">주요 공약 <span class="count" id="mainPledgeCount">0</span></h2>
+      </div>
+      <p class="card__desc">
+        메인 화면 히어로(이름·사진) 바로 아래에 <strong>1. 2. 3.</strong> 번호로 보이는 공약입니다.
+        저장하면 방문자 화면에 바로 반영됩니다. (최대 12개, 한 줄 120자까지)
+      </p>
+
+      <div class="pledge-edit" id="mainPledgeEditor"></div>
+
+      <div class="settings__buttons">
+        <button class="btn btn--ghost" type="button" id="mainPledgeAdd">+ 공약 추가</button>
+        <button class="btn btn--primary" type="button" id="mainPledgeSave">주요 공약 저장</button>
+        <button class="btn btn--ghost" type="button" id="mainPledgeReset">기본 공약으로 되돌리기</button>
+      </div>
+      <p class="status" id="mainPledgeStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title">접속 기록 <span class="count" id="accessCount">0</span></h2>
+      </div>
+      <p class="card__desc">
+        사이트에 들어온 사람의 접속 IP 와 시각입니다(최신순). 방문자에게는 보이지 않고, 관리자만 볼 수 있습니다.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat__value" id="accessTotal">0</span>
+          <span class="stat__label">총 접속</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="accessUnique">0</span>
+          <span class="stat__label">고유 IP</span>
+        </div>
+      </div>
+
+      <div class="list" id="accessList"></div>
+      <p class="empty" id="accessEmpty" hidden>아직 접속 기록이 없습니다.</p>
+
+      <div class="settings__buttons access__buttons">
+        <button class="btn btn--ghost" type="button" id="accessClear">접속 기록 모두 지우기</button>
+      </div>
+      <p class="status" id="accessStatus" role="status" aria-live="polite"></p>
     </section>
 
     <section class="card">

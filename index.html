@@ -16,6 +16,11 @@
 </head>
 <body>
 
+<!-- ── 0. 맨 위 띠 (항상 보임, /admin/ 에서 문구 변경) ───────── -->
+<header class="banner" id="topBanner">
+  <p class="banner__text" id="topBannerText">기호 6번 정재윤</p>
+</header>
+
 <!-- ── 1. 히어로 ───────────────────────────────────────────── -->
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="hero__stage">
@@ -35,32 +40,55 @@
   </div>
 </section>
 
-<!-- ── 2. 발표 자료 ────────────────────────────────────────── -->
+<!-- ── 2. 주요 공약 (히어로 바로 아래) ─────────────────── -->
+<section class="pledges-main" id="mainPledges" aria-labelledby="main-pledges-title">
+  <div class="pledges-main__inner">
+    <p class="pledges-main__eyebrow" data-reveal>기호 6번이 하겠습니다</p>
+    <h2 class="section__title pledges-main__title" id="main-pledges-title" data-reveal>주요 공약</h2>
+
+    <ol class="pledges-main__list" id="mainPledgeList">
+      <li class="pledges-main__item" data-reveal="left">
+        <span class="pledges-main__num">1.</span>
+        <p class="pledges-main__text">중계 온(ON) — 학습·소통 통합 웹 플랫폼</p>
+      </li>
+      <li class="pledges-main__item" data-reveal="left">
+        <span class="pledges-main__num">2.</span>
+        <p class="pledges-main__text">전교생 배드민턴 리그 개최</p>
+      </li>
+      <li class="pledges-main__item" data-reveal="left">
+        <span class="pledges-main__num">3.</span>
+        <p class="pledges-main__text">빈 교실 활용 학생 자습실 운영</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ── 3. 발표 자료 ──────────────────────────────────────── -->
 <section class="slides" id="slides" aria-labelledby="slides-title">
   <div class="slides__viewport">
-    <div class="slides__head">
+    <div class="slides__head" data-reveal>
       <h2 class="section__title" id="slides-title">발표 자료</h2>
       <p class="section__desc">옆으로 넘기듯 천천히 내려보세요</p>
     </div>
 
-    <div class="slides__window">
+    <div class="slides__window" data-reveal="scale">
       <div class="slides__track" id="slideTrack" role="group" aria-label="발표 슬라이드"></div>
     </div>
 
-    <div class="slides__foot">
+    <div class="slides__foot" data-reveal>
       <div class="slides__dots" id="slideDots" role="tablist" aria-label="슬라이드 선택"></div>
       <p class="slides__counter" id="slideCounter" aria-live="polite">1 / 1</p>
     </div>
   </div>
 </section>
 
-<!-- ── 3. 공약 제안 ────────────────────────────────────────── -->
+<!-- ── 4. 공약 제안 ──────────────────────────────────────── -->
 <section class="section" id="pledge" aria-labelledby="pledge-title" hidden>
   <div class="section__inner">
-    <h2 class="section__title" id="pledge-title">공약 제안</h2>
-    <p class="section__desc">하고 싶은 일을 적어주세요. 실현 가능한지 하나하나 답변 드릴게요.</p>
+    <h2 class="section__title" id="pledge-title" data-reveal>공약 제안</h2>
+    <p class="section__desc" data-reveal>하고 싶은 일을 적어주세요. 실현 가능한지 하나하나 답변 드릴게요.</p>
 
-    <form class="card form" id="pledgeForm" novalidate>
+    <form class="card form" id="pledgeForm" novalidate data-reveal="pop">
       <div class="field">
         <label for="pledgeText">제안 내용 <span class="req">필수</span></label>
         <textarea id="pledgeText" name="text" rows="4" maxlength="300" required
@@ -71,13 +99,13 @@
       <div class="field-row">
         <div class="field">
           <label for="pledgeStudentId">학번 <span class="req">필수</span></label>
-          <input id="pledgeStudentId" name="studentId" type="text" maxlength="20" required
-            autocomplete="off" placeholder="예: 1-2-15">
+          <input id="pledgeStudentId" name="studentId" type="text" inputmode="numeric"
+            pattern="[0-9]*" maxlength="20" required autocomplete="off" placeholder="예) 10224">
         </div>
         <div class="field">
           <label for="pledgeAuthor">이름 <span class="opt">선택</span></label>
           <input id="pledgeAuthor" name="author" type="text" maxlength="20"
-            autocomplete="off" placeholder="익명 가능">
+            autocomplete="off" placeholder="예) 정재윤">
         </div>
       </div>
 
@@ -88,17 +116,17 @@
     </form>
 
     <div class="list" id="pledgeList"></div>
-    <p class="empty" id="pledgeEmpty" hidden>아직 제안된 공약이 없습니다. 첫 번째 제안을 남겨보세요!</p>
+    <p class="empty" id="pledgeEmpty" data-reveal hidden>아직 제안된 공약이 없습니다. 첫 번째 제안을 남겨보세요!</p>
   </div>
 </section>
 
-<!-- ── 4. 질문과 답변 ──────────────────────────────────────── -->
+<!-- ── 5. 질문과 답변 ────────────────────────────────────── -->
 <section class="section" id="qna" aria-labelledby="qna-title" hidden>
   <div class="section__inner">
-    <h2 class="section__title" id="qna-title">질문과 답변</h2>
-    <p class="section__desc">궁금한 것을 남겨주세요. 질문을 누르면 답변이 열립니다.</p>
+    <h2 class="section__title" id="qna-title" data-reveal>질문과 답변</h2>
+    <p class="section__desc" data-reveal>궁금한 것을 남겨주세요. 질문을 누르면 답변이 열립니다.</p>
 
-    <form class="card form" id="qnaForm" novalidate>
+    <form class="card form" id="qnaForm" novalidate data-reveal="pop">
       <div class="field">
         <label for="qnaText">질문 내용 <span class="req">필수</span></label>
         <textarea id="qnaText" name="text" rows="4" maxlength="300" required
@@ -109,13 +137,13 @@
       <div class="field-row">
         <div class="field">
           <label for="qnaStudentId">학번 <span class="req">필수</span></label>
-          <input id="qnaStudentId" name="studentId" type="text" maxlength="20" required
-            autocomplete="off" placeholder="예: 2-5-08">
+          <input id="qnaStudentId" name="studentId" type="text" inputmode="numeric"
+            pattern="[0-9]*" maxlength="20" required autocomplete="off" placeholder="예) 10224">
         </div>
         <div class="field">
           <label for="qnaAuthor">이름 <span class="opt">선택</span></label>
           <input id="qnaAuthor" name="author" type="text" maxlength="20"
-            autocomplete="off" placeholder="익명 가능">
+            autocomplete="off" placeholder="예) 정재윤">
         </div>
       </div>
 
@@ -126,13 +154,18 @@
     </form>
 
     <div class="qa" id="qnaList"></div>
-    <p class="empty" id="qnaEmpty" hidden>아직 질문이 없습니다. 첫 번째 질문을 남겨보세요!</p>
+    <p class="empty" id="qnaEmpty" data-reveal hidden>아직 질문이 없습니다. 첫 번째 질문을 남겨보세요!</p>
   </div>
 </section>
 
+<!-- ── 6. 맨 아래 ────────────────────────────────────────── -->
 <footer class="footer">
-  <p class="footer__main">중계중학교 전교 부회장 기호 6 정재윤</p>
-  <p class="footer__sub">© 2026 정재윤 · 문의는 후보에게 직접 말을 걸어주세요 :)</p>
+  <p class="footer__main" data-reveal>중계중학교 전교 부회장 기호 6 정재윤</p>
+  <p class="footer__sub" data-reveal>© 2026 정재윤 · 문의는 후보에게 직접 말을 걸어주세요 :)</p>
+
+  <div class="footer__banner">
+    <p class="footer__banner-text" id="bottomText" data-reveal="scale">크리스마스엔 기호 6번 정재윤</p>
+  </div>
 </footer>
 
 <!-- Firebase SDK (compat) → 설정 → 앱 스크립트 순서 유지 -->

@@ -9,10 +9,24 @@
 
   /* ─────────────── 설정 (여기만 고치면 됩니다) ─────────────── */
 
-  // 발표 슬라이드 이미지 목록.
-  // jjyschoolpresident.pptx 를 PNG 로 내보낸 뒤 slides/1.png, slides/2.png … 로 넣고
-  // 아래 배열에 순서대로 추가하세요. 파일이 없으면 화면에 안내 박스가 대신 나옵니다.
-  var SLIDES = ['slides/1.png', 'slides/2.png', 'slides/3.png'];
+  // 발표 슬라이드는 slides/1.gif, slides/2.gif, … 를 순서대로 찾아서 자동으로 셉니다.
+  // (gif 가 없으면 slides/1.png 부터 png 로 찾습니다. 최대 SLIDE_MAX 장까지.)
+  // slides/manifest.json 이 있으면 그 목록을 먼저 씁니다.
+  var SLIDE_PATH = 'slides/';
+  var SLIDE_MAX = 30; // 자동으로 찾을 최대 장수
+  var SLIDE_MANIFEST = SLIDE_PATH + 'manifest.json';
+
+  // 맨 위 띠 / 맨 아래 문구의 기본값 (Firebase settings 값이 없을 때)
+  var DEFAULT_TOP_TEXT = '기호 6번 정재윤';
+  var DEFAULT_BOTTOM_TEXT = '크리스마스엔 기호 6번 정재윤';
+
+  // 주요 공약 기본값 (settings/mainPledges 가 비어 있을 때)
+  var DEFAULT_MAIN_PLEDGES = [
+    '중계 온(ON) — 학습·소통 통합 웹 플랫폼',
+    '전교생 배드민턴 리그 개최',
+    '빈 교실 활용 학생 자습실 운영',
+  ];
+  var MAX_MAIN_PLEDGES = 12;
 
   var MAX_FEED = 100; // 목록에 보여줄 최근 항목 수
   var SUBMIT_COOLDOWN_MS = 30000; // 같은 브라우저에서 연속 제출 제한 (30초)
@@ -84,6 +98,88 @@
     return name && String(name).trim() ? String(name).trim() : '익명';
   }
 
+  /* ─────────────── 0. 맨 위 띠 높이 ─────────────── */
+
+  function bannerHeight() {
+    var banner = document.getElementById('topBanner');
+    if (banner && banner.offsetHeight) return banner.offsetHeight;
+    try {
+      var styles = window.getComputedStyle(document.documentElement);
+      if (styles && typeof styles.getPropertyValue === 'function') {
+        var n = parseFloat(styles.getPropertyValue('--banner-h'));
+        if (!isNaN(n)) return n;
+      }
+    } catch (err) {
+      /* 무시하고 기본값 */
+    }
+    return 46;
+  }
+
+  // 맨 위 띠 높이를 실제 값으로 CSS 변수에 맞춥니다(문구가 바뀌어도 레이아웃 유지).
+  function syncBannerHeight() {
+    var banner = document.getElementById('topBanner');
+    if (!banner || !banner.offsetHeight) return;
+    var root = document.documentElement;
+    if (root && root.style && typeof root.style.setProperty === 'function') {
+      root.style.setProperty('--banner-h', banner.offsetHeight + 'px');
+    }
+  }
+
+  /* ─────────────── 0-1. 스크롤 등장 애니메이션 ─────────────── */
+
+  var revealObserver = null;
+  var REVEAL_CLEANUP_MS = 1250;
+
+  function initReveal() {
+    if (prefersReducedMotion()) return;
+    if (typeof window.IntersectionObserver !== 'function') return;
+    if (!document.documentElement || !document.documentElement.classList) return;
+
+    document.documentElement.classList.add('js-reveal');
+
+    revealObserver = new window.IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          revealTarget(entry.target);
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    var nodes = document.querySelectorAll('[data-reveal]');
+    Array.prototype.forEach.call(nodes, function (node, index) {
+      node.style.transitionDelay = Math.min(index % 5, 4) * 90 + 'ms';
+      revealObserver.observe(node);
+    });
+  }
+
+  function revealTarget(node) {
+    if (!node || !revealObserver) return;
+    node.classList.add('is-revealed');
+    revealObserver.unobserve(node);
+
+    // 등장이 끝나면 원래 상태로 되돌려 hover·다른 애니메이션과 부딪지지 않게 합니다.
+    window.setTimeout(function () {
+      node.style.transitionDelay = '';
+      if (node.hasAttribute && node.hasAttribute('data-reveal')) {
+        node.removeAttribute('data-reveal');
+        node.classList.remove('is-revealed');
+      } else {
+        node.classList.remove('reveal-item');
+        node.classList.remove('is-revealed');
+      }
+    }, REVEAL_CLEANUP_MS);
+  }
+
+  // Firebase 목록처럼 나중에 그려지는 항목도 스크롤에 맞춰 크게 띄웁니다.
+  function revealNewItem(node, index) {
+    if (!revealObserver || !node) return;
+    node.classList.add('reveal-item');
+    node.style.transitionDelay = Math.min(index, 8) * 80 + 'ms';
+    revealObserver.observe(node);
+  }
+
   /* ─────────────── 1. 히어로 스크롤 효과 ─────────────── */
 
   function initHero() {
@@ -111,11 +207,16 @@
       return;
     }
 
+    var stage = hero.querySelector('.hero__stage');
     var ticking = false;
+
+    function stageHeight() {
+      return stage && stage.offsetHeight ? stage.offsetHeight : window.innerHeight;
+    }
 
     function render() {
       ticking = false;
-      var range = hero.offsetHeight - window.innerHeight;
+      var range = hero.offsetHeight - stageHeight();
       if (range <= 0) {
         content.style.opacity = '1';
         content.style.transform = 'none';
@@ -149,7 +250,123 @@
     render();
   }
 
-  /* ─────────────── 2. 슬라이드 가로 이동 + 스냅 ─────────────── */
+  /* ─────────────── 2. 슬라이드 자동 감지 ─────────────── */
+
+  function probeImage(url) {
+    return new Promise(function (resolve) {
+      if (!window.Image) {
+        resolve(false);
+        return;
+      }
+      var img = new window.Image();
+      var settled = false;
+      img.onload = function () {
+        if (settled) return;
+        settled = true;
+        resolve(true);
+      };
+      img.onerror = function () {
+        if (settled) return;
+        settled = true;
+        resolve(false);
+      };
+      img.src = url;
+    });
+  }
+
+  // 파일이 있는지만 확인합니다. HEAD 요청이 막히면 이미지로 다시 확인합니다.
+  function probeUrl(url) {
+    if (typeof window.fetch !== 'function') return probeImage(url);
+    return window
+      .fetch(url, { method: 'HEAD' })
+      .then(function (res) {
+        if (!res) return probeImage(url);
+        return !!res.ok;
+      })
+      .catch(function () {
+        return probeImage(url);
+      });
+  }
+
+  function normalizeManifest(data) {
+    var list = null;
+    if (Array.isArray(data)) list = data;
+    else if (data && Array.isArray(data.slides)) list = data.slides;
+    if (!list) return null;
+
+    var out = [];
+    list.forEach(function (raw) {
+      if (typeof raw !== 'string') return;
+      var name = raw.trim();
+      if (!name) return;
+      // 안전한 파일 이름만 (경로 이동 문자 금지)
+      if (!/^[A-Za-z0-9][A-Za-z0-9._\-\/]*$/.test(name)) return;
+      if (name.indexOf('..') !== -1) return;
+      if (name.indexOf('/') === -1) name = SLIDE_PATH + name;
+      out.push(name);
+    });
+    return out.length ? out.slice(0, SLIDE_MAX) : null;
+  }
+
+  function readManifest() {
+    if (typeof window.fetch !== 'function') return Promise.resolve(null);
+    return window
+      .fetch(SLIDE_MANIFEST, { cache: 'no-cache' })
+      .then(function (res) {
+        return res && res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        return normalizeManifest(data);
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  // 하나의 확장자로 2, 3, 4 … 를 이어서 확인하고, 처음 빠지는 번호에서 멈춥니다.
+  // (한 번에 4개까지 동시에 확인해서 너무 느려지지 않게 합니다.)
+  function probeChain(ext) {
+    var list = [SLIDE_PATH + '1.' + ext];
+    var BATCH = 4;
+
+    function step(start) {
+      if (start > SLIDE_MAX) return Promise.resolve();
+      var indexes = [];
+      for (var i = start; i < start + BATCH && i <= SLIDE_MAX; i += 1) indexes.push(i);
+      if (!indexes.length) return Promise.resolve();
+
+      var urls = indexes.map(function (i) {
+        return SLIDE_PATH + i + '.' + ext;
+      });
+
+      return Promise.all(urls.map(probeUrl)).then(function (results) {
+        for (var k = 0; k < results.length; k += 1) {
+          if (!results[k]) return; // 첫 구멍에서 멈춤
+          list.push(urls[k]);
+        }
+        return step(start + indexes.length);
+      });
+    }
+
+    return step(2).then(function () {
+      return list;
+    });
+  }
+
+  function detectSlides() {
+    return readManifest().then(function (fromManifest) {
+      if (fromManifest) return fromManifest;
+      return probeUrl(SLIDE_PATH + '1.gif').then(function (hasGif) {
+        if (hasGif) return probeChain('gif');
+        return probeUrl(SLIDE_PATH + '1.png').then(function (hasPng) {
+          if (hasPng) return probeChain('png');
+          return [];
+        });
+      });
+    });
+  }
+
+  /* ─────────────── 2-1. 슬라이드 가로 이동 + 스냅 ─────────────── */
 
   function initSlides() {
     var section = document.getElementById('slides');
@@ -158,25 +375,41 @@
     var counter = document.getElementById('slideCounter');
     if (!section || !track) return;
 
-    var total = SLIDES.length;
-    section.style.setProperty('--slide-count', String(total || 1));
+    var viewport = section.querySelector('.slides__viewport');
+    var reduced = prefersReducedMotion();
 
-    // 슬라이드 DOM 생성
-    SLIDES.forEach(function (src, i) {
+    var total = 0;
+    var dots = [];
+    var activeIndex = -1;
+    var step = 0;
+    var baseLeft = 0;
+    var centerOffset = 0;
+    var ready = false;
+
+    /* ── 로딩 안내 ── */
+    var loading = el('div', 'slide slide--loading');
+    var loadingFrame = el('div', 'slide__frame');
+    var loadingBox = el('div', 'slide__placeholder');
+    loadingBox.appendChild(el('span', null, '발표 자료를 불러오는 중이에요…'));
+    loadingFrame.appendChild(loadingBox);
+    loading.appendChild(loadingFrame);
+    track.appendChild(loading);
+
+    function buildSlide(src, index) {
       var slide = el('div', 'slide');
-
       var frame = el('div', 'slide__frame');
+
       var img = document.createElement('img');
       img.src = src;
-      img.alt = '발표 슬라이드 ' + (i + 1);
-      img.loading = 'lazy';
+      img.alt = '발표 슬라이드 ' + (index + 1);
+      img.setAttribute('loading', index < 2 ? 'eager' : 'lazy');
       img.decoding = 'async';
       img.addEventListener('error', function () {
         slide.classList.add('is-missing');
       });
 
       var placeholder = el('div', 'slide__placeholder');
-      placeholder.appendChild(el('span', null, '슬라이드 ' + (i + 1) + ' 이미지를 아직 넣지 않았어요.'));
+      placeholder.appendChild(el('span', null, '슬라이드 ' + (index + 1) + ' 이미지를 아직 넣지 않았어요.'));
       placeholder.appendChild(document.createElement('br'));
       placeholder.appendChild(el('code', null, src + ' 파일을 추가해 주세요.'));
 
@@ -184,16 +417,13 @@
       frame.appendChild(placeholder);
       slide.appendChild(frame);
       track.appendChild(slide);
-    });
-
-    if (total === 0) {
-      if (counter) counter.textContent = '0 / 0';
-      return;
+      return slide;
     }
 
-    // 점 표시
-    var dots = [];
-    if (dotsBox) {
+    function buildDots() {
+      dots = [];
+      if (!dotsBox) return;
+      dotsBox.textContent = '';
       for (var i = 0; i < total; i += 1) {
         var dot = el('button', 'slides__dot');
         dot.type = 'button';
@@ -206,25 +436,11 @@
       }
     }
 
-    var step = 0; // 슬라이드 한 칸 (폭 + 간격)
-    var baseLeft = 0; // 첫 슬라이드의 트랙 안쪽 위치
-    var centerOffset = 0;
-    var activeIndex = -1;
-
-    function measure() {
-      var first = track.querySelector('.slide');
-      if (!first) return;
-      var slideWidth = first.getBoundingClientRect().width;
-      var styles = window.getComputedStyle(track);
-      var gap = parseFloat(styles.columnGap || styles.gap || '16');
-      if (!gap || isNaN(gap)) gap = 16;
-      step = slideWidth + gap;
-      baseLeft = first.offsetLeft;
-      var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      centerOffset = (viewportWidth - slideWidth) / 2;
-    }
-
     function setActive(index) {
+      if (!total) {
+        if (counter) counter.textContent = '- / -';
+        return;
+      }
       var i = Math.max(0, Math.min(total - 1, index));
       if (i === activeIndex) return;
       activeIndex = i;
@@ -234,55 +450,64 @@
       if (counter) counter.textContent = i + 1 + ' / ' + total;
     }
 
-    // 슬라이드 인덱스 → 그 지점에 필요한 페이지 스크롤 위치
-    function scrollTopForIndex(index, smooth) {
-      var range = section.offsetHeight - window.innerHeight;
-      var top = section.offsetTop;
+    function measure() {
+      var first = track.querySelector('.slide');
+      if (!first) return;
+      var slideWidth = first.getBoundingClientRect().width;
+      var styles = window.getComputedStyle(track);
+      var gap = parseFloat(styles.columnGap || styles.gap || '0');
+      if (!gap || isNaN(gap)) gap = 0;
+      step = slideWidth + gap;
+      baseLeft = first.offsetLeft;
+      var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      centerOffset = (viewportWidth - slideWidth) / 2;
+    }
+
+    // 슬라이드가 고정되어 보이는 구간의 시작점과 길이
+    function geometry() {
+      var viewportH = viewport && viewport.offsetHeight ? viewport.offsetHeight : window.innerHeight;
+      var scrollTop = window.scrollY || window.pageYOffset || 0;
+      var top = section.getBoundingClientRect().top + scrollTop - bannerHeight();
+      if (top < 0) top = 0;
+      var range = section.offsetHeight - viewportH;
+      if (range < 0) range = 0;
+      return { top: top, range: range };
+    }
+
+    function scrollToIndex(index, smooth) {
+      var geo = geometry();
       var p = total > 1 ? index / (total - 1) : 0;
-      window.scrollTo({ top: top + p * range, behavior: smooth ? 'smooth' : 'auto' });
+      window.scrollTo({ top: geo.top + p * geo.range, behavior: smooth ? 'smooth' : 'auto' });
     }
 
     function attachDots() {
       dots.forEach(function (dot) {
         dot.addEventListener('click', function () {
-          scrollTopForIndex(Number(dot.dataset.index), true);
+          var index = Number(dot.dataset.index);
+          if (reduced) {
+            if (step) {
+              try {
+                track.scrollTo({ left: index * step, behavior: 'smooth' });
+              } catch (err) {
+                /* 무시 */
+              }
+            }
+            setActive(index);
+            return;
+          }
+          scrollToIndex(index, true);
         });
       });
     }
-
-    var reduced = prefersReducedMotion();
-
-    if (reduced) {
-      // 움직임 줄이기: 그냥 가로 스크롤 + 스냅
-      track.style.transform = 'none';
-      track.addEventListener(
-        'scroll',
-        function () {
-          if (!step) return;
-          setActive(Math.round(track.scrollLeft / step));
-        },
-        { passive: true }
-      );
-      dots.forEach(function (dot) {
-        dot.addEventListener('click', function () {
-          track.scrollTo({ left: Number(dot.dataset.index) * step, behavior: 'smooth' });
-        });
-      });
-      setActive(0);
-      window.addEventListener('resize', measure);
-      measure();
-      return;
-    }
-
-    attachDots();
 
     var ticking = false;
 
     function render() {
       ticking = false;
-      if (!step) measure();
-      var range = section.offsetHeight - window.innerHeight;
-      var p = range > 0 ? clamp01((window.scrollY - section.offsetTop) / range) : 0;
+      if (!ready || !step) return;
+
+      var geo = geometry();
+      var p = geo.range > 0 ? clamp01((window.scrollY - geo.top) / geo.range) : 0;
 
       var raw = p * (total - 1);
       var lower = Math.floor(raw);
@@ -306,22 +531,64 @@
       onScroll();
     }
 
-    // 키보드 ← →
-    document.addEventListener('keydown', function (event) {
+    function onKeyDown(event) {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       var rect = section.getBoundingClientRect();
       var inView = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
       if (!inView) return;
-      var target = activeIndex + (event.key === 'ArrowRight' ? 1 : -1);
+      var target = (activeIndex < 0 ? 0 : activeIndex) + (event.key === 'ArrowRight' ? 1 : -1);
       if (target < 0 || target > total - 1) return;
       event.preventDefault();
-      scrollTopForIndex(target, true);
-    });
+      scrollToIndex(target, true);
+    }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    measure();
-    render();
+    function useDetected(list) {
+      track.textContent = '';
+      total = list.length;
+
+      if (!total) {
+        total = 1;
+        var empty = buildSlide(SLIDE_PATH + '1.gif', 0);
+        empty.classList.add('is-missing');
+      } else {
+        list.forEach(function (src, i) {
+          buildSlide(src, i);
+        });
+      }
+
+      section.style.setProperty('--slide-count', String(total));
+      buildDots();
+      attachDots();
+
+      if (reduced) {
+        track.style.transform = 'none';
+        track.addEventListener(
+          'scroll',
+          function () {
+            if (!step) return;
+            setActive(Math.round(track.scrollLeft / step));
+          },
+          { passive: true }
+        );
+        setActive(0);
+      } else {
+        document.addEventListener('keydown', onKeyDown);
+        window.addEventListener('scroll', onScroll, { passive: true });
+      }
+
+      window.addEventListener('resize', onResize);
+      ready = true;
+      measure();
+      if (reduced) setActive(0);
+      else render();
+    }
+
+    detectSlides()
+      .then(useDetected)
+      .catch(function (err) {
+        console.warn('[campaign] 슬라이드를 불러오지 못했습니다.', err);
+        useDetected([]);
+      });
   }
 
   /* ─────────────── 3. Firebase ─────────────── */
@@ -355,6 +622,148 @@
       console.warn('[campaign] Firebase 초기화에 실패했습니다.', err);
       return null;
     }
+  }
+
+  /* ─────────────── 3-1. 맨 위 띠 / 맨 아래 문구 ─────────────── */
+
+  function initSiteText() {
+    var top = document.getElementById('topBannerText');
+    var bottom = document.getElementById('bottomText');
+
+    function apply(node, value, fallback) {
+      if (!node) return;
+      var text = typeof value === 'string' && value.trim() ? value.trim() : fallback;
+      node.textContent = text;
+    }
+
+    if (!db) return;
+
+    db.ref('settings/topText').on(
+      'value',
+      function (snapshot) {
+        apply(top, snapshot.val(), DEFAULT_TOP_TEXT);
+        syncBannerHeight();
+      },
+      function (err) {
+        console.warn('[campaign] settings/topText 를 읽을 수 없습니다.', err);
+      }
+    );
+
+    db.ref('settings/bottomText').on(
+      'value',
+      function (snapshot) {
+        apply(bottom, snapshot.val(), DEFAULT_BOTTOM_TEXT);
+      },
+      function (err) {
+        console.warn('[campaign] settings/bottomText 를 읽을 수 없습니다.', err);
+      }
+    );
+  }
+
+  /* ─────────────── 3-2. 주요 공약 (히어로 바로 아래) ─────────────── */
+
+  function parseMainPledges(value) {
+    if (!value) return [];
+    var raw = [];
+
+    if (Array.isArray(value)) {
+      raw = value.slice();
+    } else if (typeof value === 'object') {
+      Object.keys(value)
+        .sort(function (a, b) {
+          return Number(a) - Number(b);
+        })
+        .forEach(function (key) {
+          raw.push(value[key]);
+        });
+    }
+
+    var items = [];
+    raw.forEach(function (entry) {
+      var title = '';
+      var desc = '';
+      if (typeof entry === 'string') {
+        title = entry.trim();
+      } else if (entry && typeof entry === 'object') {
+        title = typeof entry.title === 'string' ? entry.title.trim() : '';
+        desc = typeof entry.desc === 'string' ? entry.desc.trim() : '';
+        if (!title && desc) {
+          title = desc;
+          desc = '';
+        }
+      }
+      if (title) items.push({ title: title, desc: desc });
+    });
+
+    return items.slice(0, MAX_MAIN_PLEDGES);
+  }
+
+  function initMainPledges() {
+    var list = document.getElementById('mainPledgeList');
+    if (!list) return;
+
+    var hasCustom = false;
+
+    function render(items) {
+      list.textContent = '';
+      items.forEach(function (item, index) {
+        var li = el('li', 'pledges-main__item');
+        li.appendChild(el('span', 'pledges-main__num', index + 1 + '.'));
+
+        var body = el('div', 'pledges-main__body');
+        body.appendChild(el('p', 'pledges-main__text', item.title));
+        if (item.desc) body.appendChild(el('p', 'pledges-main__desc', item.desc));
+        li.appendChild(body);
+
+        list.appendChild(li);
+        revealNewItem(li, index);
+      });
+    }
+
+    if (!db) return;
+
+    db.ref('settings/mainPledges').on(
+      'value',
+      function (snapshot) {
+        var items = parseMainPledges(snapshot.val());
+        if (items.length) {
+          hasCustom = true;
+          render(items);
+          return;
+        }
+        if (hasCustom) {
+          hasCustom = false;
+          render(
+            DEFAULT_MAIN_PLEDGES.map(function (text) {
+              return { title: text, desc: '' };
+            })
+          );
+        }
+      },
+      function (err) {
+        console.warn('[campaign] settings/mainPledges 를 읽을 수 없습니다.', err);
+      }
+    );
+  }
+
+  /* ─────────────── 3-3. 접속 기록 (/access, 관리자만 읽기) ─────────────── */
+
+  var accessLogged = false;
+
+  function logVisit() {
+    if (!db || accessLogged) return;
+    accessLogged = true;
+
+    getVisitorIp()
+      .then(function (ip) {
+        return db.ref('access').push({
+          ip: ip || 'unknown',
+          createdAt: window.firebase.database.ServerValue.TIMESTAMP,
+        });
+      })
+      .catch(function (err) {
+        console.warn('[campaign] 접속 기록을 남기지 못했습니다.', err);
+      });
   }
 
   // 섹션 표시/숨김: feature/pledge, feature/QandA 가 true 일 때만 보입니다.
@@ -454,6 +863,7 @@
     if (!db) return;
     var listEl = document.getElementById(options.listId);
     var emptyEl = document.getElementById(options.emptyId);
+    var firstDraw = true;
 
     db.ref(options.path)
       .orderByChild('createdAt')
@@ -472,10 +882,13 @@
           if (listEl) {
             listEl.textContent = '';
             items.forEach(function (item, index) {
-              listEl.appendChild(options.render(item, index));
+              var row = options.render(item, index);
+              listEl.appendChild(row);
+              if (firstDraw) revealNewItem(row, index);
             });
           }
           if (emptyEl) emptyEl.hidden = items.length > 0;
+          firstDraw = false;
         },
         function (err) {
           console.warn('[campaign] ' + options.path + ' 목록을 읽을 수 없습니다.', err);
@@ -591,6 +1004,12 @@
     node.className = 'form-status' + (kind ? ' is-' + kind : '');
   }
 
+  function digitsOnly(value, max) {
+    var digits = String(value === undefined || value === null ? '' : value).replace(/[^0-9]/g, '');
+    if (max && digits.length > max) digits = digits.slice(0, max);
+    return digits;
+  }
+
   function setupForm(options) {
     var form = document.getElementById(options.formId);
     if (!form) return;
@@ -616,6 +1035,14 @@
       });
     }
 
+    if (studentIdInput) {
+      // 학번은 숫자만 남깁니다. (붙여넣기·한글 입력 모두)
+      studentIdInput.addEventListener('input', function () {
+        var digits = digitsOnly(studentIdInput.value, 20);
+        if (digits !== studentIdInput.value) studentIdInput.value = digits;
+      });
+    }
+
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (!db) {
@@ -624,8 +1051,10 @@
       }
 
       var text = textInput ? textInput.value.trim() : '';
-      var studentId = studentIdInput ? studentIdInput.value.trim() : '';
+      var studentId = studentIdInput ? digitsOnly(studentIdInput.value, 20) : '';
       var author = authorInput ? authorInput.value.trim() : '';
+
+      if (studentIdInput && studentIdInput.value !== studentId) studentIdInput.value = studentId;
 
       if (text.length < 2) {
         setStatus(status, '내용을 2자 이상 적어주세요.', 'error');
@@ -637,8 +1066,8 @@
         if (textInput) textInput.focus();
         return;
       }
-      if (!/^[0-9A-Za-z가-힣\-\s]{2,20}$/.test(studentId)) {
-        setStatus(status, '학번을 입력해 주세요. 예: 1-2-15', 'error');
+      if (!/^[0-9]{2,20}$/.test(studentId)) {
+        setStatus(status, '학번은 숫자만 입력해 주세요. 예) 10224', 'error');
         if (studentIdInput) studentIdInput.focus();
         return;
       }
@@ -689,8 +1118,12 @@
   /* ─────────────── 시작 ─────────────── */
 
   function start() {
+    initReveal();
     initHero();
     initSlides();
+    syncBannerHeight();
+
+    window.addEventListener('resize', syncBannerHeight);
 
     db = initFirebase();
 
@@ -698,12 +1131,15 @@
     var qnaSection = document.getElementById('qna');
 
     if (!db) {
-      // 설정이 없으면 폼 섹션은 숨긴 채로 둡니다. (히어로·슬라이드는 정상 동작)
+      // 설정이 없으면 폼 섹션은 숨긴 채로 둡니다. (히어로·슬라이드·띠 문구는 정상 동작)
       if (pledgeSection) pledgeSection.hidden = true;
       if (qnaSection) qnaSection.hidden = true;
       return;
     }
 
+    initSiteText();
+    initMainPledges();
+    logVisit();
     watchFlag('feature/pledge', pledgeSection);
     watchFlag('feature/QandA', qnaSection);
 
