@@ -201,7 +201,8 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 | `.write` 의 **방문자** 부분 `(!data.exists() && …)` | **로그인하지 않은 방문자도** 없던 항목을 새로 만들 때만 |
 | 방문자 생성 조건 `status === 'pending'` | 방문자가 몰래 `가능` 으로 만들 수 없음 |
 | 방문자 생성 조건 `!answer` | 방문자가 자기 질문에 답을 달 수 없음 |
-| `.validate` | 글자 수(2~300), 학번(2~20자), `status` 값 제한, `createdAt` 숫자, `ip` 45자 이하, 항목당 필드 6개 이하 |
+| `.validate` | 글자 수(2~300), 학번(2~20자), `status` 값 제한, `createdAt` 숫자, `ip` 45자 이하 |
+| 항목의 필드 화이트리스트 | `pledges` 는 `text`·`studentId`·`status`·`createdAt`·`author`·`ip`, `qna` 는 `question`·`studentId`·`createdAt`·`answer`·`author`·`ip` 만 허용하고 `$other` 규칙으로 나머지 필드를 거부 |
 | `.indexOn: ["createdAt"]` | 최신순 정렬을 빠르게 (없으면 콘솔에 경고가 뜸) |
 | `roles` `.read` | 관리자만 관리자 목록을 읽을 수 있음 |
 | `roles` `.write: false` | 앱으로는 아무도 못 바꿈 — **Firebase 콘솔에서만** 등록·해제 |

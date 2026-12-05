@@ -14,7 +14,14 @@
       ".indexOn": ["createdAt"],
       "$pledgeId": {
         ".write": "(auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)) || (!data.exists() && newData.exists() && newData.child('status').val() === 'pending' && newData.child('studentId').exists())",
-        ".validate": "newData.hasChildren(['text', 'studentId', 'status', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length >= 2 && newData.child('text').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('status').val().matches(/^(pending|possible|impossible)$/) && newData.child('createdAt').isNumber() && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45)) && newData.numChildren() <= 6"
+        ".validate": "newData.hasChildren(['text', 'studentId', 'status', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length >= 2 && newData.child('text').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('status').val().matches(/^(pending|possible|impossible)$/) && newData.child('createdAt').isNumber() && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45))",
+        "text": { ".validate": true },
+        "studentId": { ".validate": true },
+        "status": { ".validate": true },
+        "createdAt": { ".validate": true },
+        "author": { ".validate": true },
+        "ip": { ".validate": true },
+        "$other": { ".validate": false }
       }
     },
 
@@ -23,7 +30,14 @@
       ".indexOn": ["createdAt"],
       "$qnaId": {
         ".write": "(auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)) || (!data.exists() && newData.exists() && !newData.child('answer').exists())",
-        ".validate": "newData.hasChildren(['question', 'studentId', 'createdAt']) && newData.child('question').isString() && newData.child('question').val().length >= 2 && newData.child('question').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('createdAt').isNumber() && (!newData.child('answer').exists() || (newData.child('answer').isString() && newData.child('answer').val().length <= 2000)) && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45)) && newData.numChildren() <= 6"
+        ".validate": "newData.hasChildren(['question', 'studentId', 'createdAt']) && newData.child('question').isString() && newData.child('question').val().length >= 2 && newData.child('question').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('createdAt').isNumber() && (!newData.child('answer').exists() || (newData.child('answer').isString() && newData.child('answer').val().length <= 2000)) && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45))",
+        "question": { ".validate": true },
+        "studentId": { ".validate": true },
+        "createdAt": { ".validate": true },
+        "answer": { ".validate": true },
+        "author": { ".validate": true },
+        "ip": { ".validate": true },
+        "$other": { ".validate": false }
       }
     },
 
