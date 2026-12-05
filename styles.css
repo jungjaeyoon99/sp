@@ -478,8 +478,7 @@ html.js-reveal [data-reveal].is-revealed {
   flex-direction: column;
   height: calc(100vh - var(--banner-h));
   height: calc(100svh - var(--banner-h));
-  padding: 14px 0 16px;
-  overflow: hidden;
+  padding: 18px 0 20px;
 }
 
 .slides__head {
