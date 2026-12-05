@@ -4,7 +4,7 @@
       ".read": true,
       "$flag": {
         ".read": true,
-        ".write": "auth != null",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)",
         ".validate": "newData.isBoolean()"
       }
     },
@@ -13,7 +13,7 @@
       ".read": true,
       ".indexOn": ["createdAt"],
       "$pledgeId": {
-        ".write": "auth != null || (!data.exists() && newData.exists() && newData.child('status').val() === 'pending' && newData.child('studentId').exists())",
+        ".write": "(auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)) || (!data.exists() && newData.exists() && newData.child('status').val() === 'pending' && newData.child('studentId').exists())",
         ".validate": "newData.hasChildren(['text', 'studentId', 'status', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length >= 2 && newData.child('text').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('status').val().matches(/^(pending|possible|impossible)$/) && newData.child('createdAt').isNumber() && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45)) && newData.numChildren() <= 6"
       }
     },
@@ -22,9 +22,14 @@
       ".read": true,
       ".indexOn": ["createdAt"],
       "$qnaId": {
-        ".write": "auth != null || (!data.exists() && newData.exists() && !newData.child('answer').exists())",
+        ".write": "(auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)) || (!data.exists() && newData.exists() && !newData.child('answer').exists())",
         ".validate": "newData.hasChildren(['question', 'studentId', 'createdAt']) && newData.child('question').isString() && newData.child('question').val().length >= 2 && newData.child('question').val().length <= 300 && newData.child('studentId').isString() && newData.child('studentId').val().length >= 2 && newData.child('studentId').val().length <= 20 && newData.child('createdAt').isNumber() && (!newData.child('answer').exists() || (newData.child('answer').isString() && newData.child('answer').val().length <= 2000)) && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 20)) && (!newData.child('ip').exists() || (newData.child('ip').isString() && newData.child('ip').val().length <= 45)) && newData.numChildren() <= 6"
       }
+    },
+
+    "roles": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child('admin').child(auth.uid).val() === true)",
+      ".write": false
     }
   }
 }

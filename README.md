@@ -26,8 +26,8 @@ jjy0205-campaign-web/
 ├─ index.html                 # 페이지 구조
 ├─ styles.css                 # 디자인 (배경 #04173d, 모바일 우선)
 ├─ app.js                     # 스크롤 효과, Firebase, 폼 처리
-├─ firebase-config.example.js # Firebase 설정 예시 (복사해서 씀)
-├─ firebase-config.js         # ⚠️ 내가 만드는 파일 (깃허브에 올려도 됨, 아래 4번 참고)
+├─ firebase-config.example.js # Firebase 설정 예시 (다른 프로젝트로 옮길 때 복사해서 씀)
+├─ firebase-config.js         # Firebase 설정값 (jjy-school 프로젝트 값이 이미 들어 있음, 아래 4번 참고)
 ├─ database.rules.json        # Firebase 보안 규칙
 ├─ CNAME                      # 커스텀 도메인 (jjy0205.site)
 ├─ jjyphoto.png               # ⚠️ 후보 사진 (직접 추가)
@@ -45,7 +45,7 @@ jjy0205-campaign-web/
 
 1. **`jjyphoto.png`** — 후보 사진. 정사각형(1:1)을 권장합니다. 얼굴이 가운데 오게 자르면 가장 예쁩니다. (600×600 정도면 충분)
 2. **`slides/1.png`, `slides/2.png` …** — 발표 자료 슬라이드 이미지 (16:9)
-3. **`firebase-config.js`** — Firebase 프로젝트 설정값 (4번에서 만듭니다)
+3. **`firebase-config.js`** — Firebase 프로젝트 설정값. 저장소에 이미 `jjy-school` 프로젝트 값으로 들어 있습니다(4번 참고).
 
 ### PPTX 를 슬라이드 이미지로 바꾸는 방법
 
@@ -71,37 +71,41 @@ var SLIDES = ['slides/1.png', 'slides/2.png', 'slides/3.png'];
 
 ## 4. Firebase 설정 (최초 1회)
 
-1. <https://console.firebase.google.com> 에서 **프로젝트 추가** → 이름은 아무거나(예: `jjy-campaign`).
+1. <https://console.firebase.google.com> 에서 **프로젝트 추가** → 이름은 아무거나(지금 쓰는 프로젝트는 `jjy-school`).
 2. 프로젝트 안에서 **빌드 → Realtime Database → 데이터베이스 만들기** → 위치는 가까운 곳(예: `asia-southeast1`) → **잠금 모드로 시작**.
 3. 왼쪽 위 **⚙️ 프로젝트 설정 → 일반 → 내 앱 → 웹(`</>`) 추가** → 앱 이름 입력 → 등록.
 4. 화면에 나오는 `firebaseConfig` 값이 `firebase-config.example.js` 안의 값과 같은 모양입니다.
-   `firebase-config.example.js` 를 복사해 `firebase-config.js` 로 저장하고, 값을 실제 값으로 바꿉니다.
+   이 저장소의 `firebase-config.js` 에는 이미 아래 `jjy-school` 프로젝트 값이 들어 있어서 그대로 쓰면 됩니다.
+   **다른 Firebase 프로젝트로 옮길 때만** `firebase-config.example.js` 를 복사해 값을 바꿔 넣습니다.
 
    ```js
    window.FIREBASE_CONFIG = {
      apiKey: "AIza...",
-     authDomain: "jjy-campaign.firebaseapp.com",
-     databaseURL: "https://jjy-campaign-default-rtdb.asia-southeast1.firebasedatabase.app",
-     projectId: "jjy-campaign",
-     storageBucket: "jjy-campaign.appspot.com",
-     messagingSenderId: "1234567890",
-     appId: "1:1234567890:web:abcdef"
+     authDomain: "jjy-school.firebaseapp.com",
+     databaseURL: "https://jjy-school-default-rtdb.asia-southeast1.firebasedatabase.app",
+     projectId: "jjy-school",
+     storageBucket: "jjy-school.firebasestorage.app",
+     messagingSenderId: "986808227069",
+     appId: "1:986808227069:web:645a1d2e02e65fad4e1a94",
+     measurementId: "G-F0TX8RNYHY"
    };
    ```
 
    > `databaseURL` 이 꼭 들어 있어야 합니다. Realtime Database 를 만들 때 나오는 주소입니다.
 
 5. **Realtime Database → 규칙** 탭에서 이 폴더의 `database.rules.json` 내용을 **전부 복사해 붙여넣고 게시**합니다.
-   (기본 규칙을 지우고 통째로 바꾸면 됩니다.)
+   (기본 규칙을 지우고 통째로 바꾸면 됩니다.) 규칙에 `roles` 블록도 같이 들어 있으니 게시한 뒤
+   **8번**을 보고 관리자 계정 UID 를 `roles` 에 등록하세요.
 
 ## 5. Realtime Database 구조
 
 | 경로 | 값 | 누가 읽나 | 누가 쓰나 |
 | --- | --- | --- | --- |
-| `feature/pledge` | `true` / `false` | 누구나 | 로그인한 관리자만 |
-| `feature/QandA` | `true` / `false` | 누구나 | 로그인한 관리자만 |
-| `pledges/{id}` | 아래 표 참고 | 누구나 | 방문자는 **새로 추가만**, 수정·삭제는 관리자만 |
-| `qna/{id}` | 아래 표 참고 | 누구나 | 방문자는 **새로 추가만**, 수정·삭제는 관리자만 |
+| `feature/pledge` | `true` / `false` | 누구나 | `roles` 에 등록된 관리자만 |
+| `feature/QandA` | `true` / `false` | 누구나 | `roles` 에 등록된 관리자만 |
+| `pledges/{id}` | 아래 표 참고 | 누구나 | 방문자는 **로그인 없이 새로 추가만**, 수정·삭제·상태 변경은 관리자만 |
+| `qna/{id}` | 아래 표 참고 | 누구나 | 방문자는 **로그인 없이 새로 추가만**, 답변·수정·삭제는 관리자만 |
+| `roles` | `{uid}: "admin"` 또는 `admin/{uid}: true` | 관리자만 | **콘솔에서만** (규칙은 `.write: false`), 8번 참고 |
 
 ### `pledges/{id}` (공약 제안)
 
@@ -171,7 +175,7 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 - 지금 규칙은 `pledges`, `qna` 를 **누구나 읽을 수 있게** 열어 두었습니다(목록을 보여줘야 해서).
   그 말은, 데이터베이스 주소를 아는 사람이 앱 대신 직접 접속하면 `studentId`·`ip` 도 읽을 수 있다는 뜻입니다.
   화면에는 절대 나오지 않지만, 완전히 숨기고 싶다면 학번·IP 를 `pledgesPrivate/{id}`, `qnaPrivate/{id}` 같은
-  **관리자 전용 경로로 따로 저장**하도록 바꾸면 됩니다(규칙에서 `auth != null` 만 읽기 허용).
+  **관리자 전용 경로로 따로 저장**하도록 바꾸면 됩니다(규칙에서 `roles` 관리자만 읽기 허용).
   필요하면 말해 주세요 — 바로 바꿔 드립니다.
 
 ## 7. 보안 규칙 설명 (`database.rules.json`)
@@ -179,18 +183,73 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 | 규칙 | 뜻 |
 | --- | --- |
 | `feature` `.read: true` | 방문자도 스위치 값을 읽어야 섹션을 보여줄 수 있음 |
-| `feature` `.write: auth != null` | 스위치는 로그인한 관리자만 바꿀 수 있음 |
+| `feature/$flag` `.write` | 스위치는 `roles` 에 등록된 관리자만 바꿀 수 있음 |
 | `pledges`, `qna` `.read: true` | 목록을 보여주기 위해 누구나 읽기 가능 |
-| `.write` 에 `auth != null \|\| (...)` | 로그인한 관리자는 전부 가능, 방문자는 **없던 항목을 새로 만들 때만** |
+| `.write` 의 **관리자** 부분 | `roles/{uid}` 가 `"admin"` **또는** `roles/admin/{uid}` 가 `true` 인 계정만 |
+| `.write` 의 **방문자** 부분 `(!data.exists() && …)` | **로그인하지 않은 방문자도** 없던 항목을 새로 만들 때만 |
 | 방문자 생성 조건 `status === 'pending'` | 방문자가 몰래 `가능` 으로 만들 수 없음 |
 | 방문자 생성 조건 `!answer` | 방문자가 자기 질문에 답을 달 수 없음 |
 | `.validate` | 글자 수(2~300), 학번(2~20자), `status` 값 제한, `createdAt` 숫자, `ip` 45자 이하, 항목당 필드 6개 이하 |
 | `.indexOn: ["createdAt"]` | 최신순 정렬을 빠르게 (없으면 콘솔에 경고가 뜸) |
+| `roles` `.read` | 관리자만 관리자 목록을 읽을 수 있음 |
+| `roles` `.write: false` | 앱으로는 아무도 못 바꿈 — **Firebase 콘솔에서만** 등록·해제 |
 
 `.validate` 는 관리자 수정에도 적용되므로, "처음 만들 때만" 조건은 `.write` 에 넣었습니다.
 그래서 관리자가 `status` 나 `answer` 만 바꿔도 규칙에 걸리지 않습니다.
 
-## 8. 공약 상태 바꾸기 / 답변 달기 (관리자)
+관리자 판정은 `auth != null` 이 아니라 **`roles` 값**을 봅니다.
+그래서 로그인만 한 계정(익명 로그인 포함)은 방문자와 똑같이 취급되고, 답변·상태 변경·삭제·스위치를 못 합니다.
+
+## 8. 관리자 등록하기 (`roles`)
+
+관리자를 지정하는 곳은 Realtime Database 의 **`roles`** 하나입니다.
+규칙에서 `roles` 는 `.write: false` 라서 앱으로는 바꿀 수 없고, **Firebase 콘솔에서만** 바꿀 수 있습니다.
+
+### 8-1. 관리자 계정 만들기
+
+1. Firebase 콘솔 → **빌드 → Authentication → 시작하기**
+2. **Sign-in method** 탭 → **Google** (또는 **이메일/비밀번호**) 사용 설정
+3. **Users** 탭 → **사용자 추가** 로 관리자 계정을 만듭니다(예: 후보 본인 계정).
+4. 목록에서 그 계정의 **UID** 를 복사합니다(`AbCdEf123…` 같은 문자열).
+
+### 8-2. `roles` 에 관리자로 등록하기
+
+Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중 한 가지** 방법으로 넣습니다.
+
+방법 A — `roles/{uid}` 에 문자열 `"admin"` (다른 프로젝트에서 쓰던 방식):
+
+```json
+{
+  "AbCdEf123…": "admin"
+}
+```
+
+방법 B — `roles/admin/{uid}` 에 `true`:
+
+```json
+{
+  "admin": {
+    "AbCdEf123…": true
+  }
+}
+```
+
+두 방법 모두 규칙에서 똑같이 관리자로 인정되고, 섞어 써도 됩니다.
+관리자를 해제하려면 그 값을 지우면 됩니다(방법 A 는 `"admin"` 삭제, 방법 B 는 `true` 삭제).
+
+> 콘솔에서 직접 고치기 때문에 `.write: false` 여도 저장됩니다. 콘솔은 보안 규칙을 거치지 않습니다.
+
+### 8-3. 확인
+
+관리자 사이트(`admin.jjy0205.site` 등)에서 Firebase Auth 로 로그인한 뒤:
+
+- `qna/{id}/answer` 에 답변을 쓰면 저장되고,
+- `pledges/{id}/status` 를 `possible` / `impossible` 로 바꾸면 저장되고,
+- `feature/pledge` 를 `false` 로 바꾸면 사이트에서 공약 섹션이 사라집니다.
+
+반대로 `roles` 에 없는 계정(로그인만 한 계정 포함)이 같은 일을 하면 `PERMISSION_DENIED` 가 납니다.
+
+## 9. 공약 상태 바꾸기 / 답변 달기 (관리자)
 
 지금은 Firebase 콘솔에서 직접 하면 됩니다.
 
@@ -199,10 +258,10 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 3. `qna` → 항목 클릭 → `answer` 옆 `+` → 답변 입력
 
 > 콘솔에서 직접 고칠 때는 로그인 상태이므로 규칙에 걸리지 않습니다.
-> 나중에 `admin.jjy0205.site` 같은 관리자 사이트를 만들 때는 Firebase **Authentication** 으로
-> 로그인 기능만 붙이면 똑같이 수정할 수 있습니다(규칙이 `auth != null` 을 허용).
+> `admin.jjy0205.site` 같은 관리자 사이트를 만들 때는 Firebase **Authentication** 으로 로그인하고,
+> 그 계정의 UID 를 `roles` 에 등록해야 수정할 수 있습니다(8번). 로그인만 해서는 안 됩니다.
 
-## 9. GitHub Pages 에 올리기
+## 10. GitHub Pages 에 올리기
 
 이 파일들은 이미 저장소 **<https://github.com/jungjaeyoon99/sp>** (`main`) 에 올라가 있고,
 `CNAME` 파일에 `jjy0205.site` 가 들어 있습니다. 저장소에서 남은 일은 Pages 를 켜는 것뿐입니다.
@@ -229,7 +288,7 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 > 그래도 저장소에 올리기 싫으면 `.gitignore` 에 넣고, GitHub Pages 에는 올리지 않고
 > 직접 서버에만 두면 됩니다. (그 경우 사이트에서 Firebase 기능이 꺼집니다.)
 
-## 10. 내 컴퓨터에서 미리 보기
+## 11. 내 컴퓨터에서 미리 보기
 
 ```bash
 cd jjy0205-campaign-web
@@ -240,7 +299,7 @@ python -m http.server 8000
 `index.html` 을 그냥 더블클릭해도 되지만, Firebase 와 이미지가 제대로 불러와지도록
 위처럼 작은 서버로 여는 것을 권합니다.
 
-## 11. 자주 나는 문제
+## 12. 자주 나는 문제
 
 | 증상 | 원인 / 해결 |
 | --- | --- |
@@ -253,8 +312,10 @@ python -m http.server 8000
 | 폼을 제출하면 "지금은 제출을 받을 수 없어요" | `firebase-config.js` 가 없거나 값이 예시 그대로임 |
 | IP 가 계속 `unknown` | 광고 차단기·프라이버시 브라우저가 `api.ipify.org` 를 막음 (정상 동작) |
 | 목록이 최신순이 아님 | `.indexOn` 이 규칙에 있는지, `createdAt` 이 숫자인지 확인 |
+| 관리자 사이트에서 답변·상태 변경이 `PERMISSION_DENIED` | 로그인한 계정의 UID 가 `roles` 에 없음 → 8번 보고 등록 |
+| 방문자 제출은 되는데 관리자만 안 됨 | `roles/{uid}: "admin"` 또는 `roles/admin/{uid}: true` 의 키 이름(UID)이 맞는지 확인 |
 
-## 12. 고치기 쉬운 것들
+## 13. 고치기 쉬운 것들
 
 | 바꾸고 싶은 것 | 파일 | 위치 |
 | --- | --- | --- |
