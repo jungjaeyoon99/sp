@@ -142,6 +142,11 @@ textarea {
   min-width: 0;
 }
 
+/* display:flex 가 [hidden] 을 덮어쓰지 않도록 */
+.topbar__user[hidden] {
+  display: none;
+}
+
 .topbar__email {
   max-width: 42vw;
   overflow: hidden;
