@@ -29,6 +29,7 @@ jjy0205-campaign-web/
 ├─ firebase-config.example.js # Firebase 설정 예시 (복사해서 씀)
 ├─ firebase-config.js         # ⚠️ 내가 만드는 파일 (깃허브에 올려도 됨, 아래 4번 참고)
 ├─ database.rules.json        # Firebase 보안 규칙
+├─ CNAME                      # 커스텀 도메인 (jjy0205.site)
 ├─ jjyphoto.png               # ⚠️ 후보 사진 (직접 추가)
 ├─ slides/
 │  ├─ 1.png                   # ⚠️ 발표 슬라이드 (직접 추가)
@@ -203,13 +204,26 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 
 ## 9. GitHub Pages 에 올리기
 
-1. GitHub 에서 새 저장소를 만듭니다(예: `campaign`).
-2. 이 폴더의 파일을 그대로 올립니다. (`jjyphoto.png`, `slides/`, `firebase-config.js` 포함)
-3. 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `/ (root)`** → Save.
-4. 커스텀 도메인: **Settings → Pages → Custom domain** 에 `jjy0205.site` 입력.
-   저장소 루트에 `CNAME` 파일이 생기고, DNS 에서 `jjy0205.site` 의 A 레코드(또는 CNAME)를
-   GitHub Pages 주소로 맞춰 줍니다. (이미 다른 서브도메인을 쓰고 있다면 같은 방식으로 추가하면 됩니다.)
-5. `https://jjy0205.site` 가 열리면 포스터 QR 코드에 이 주소를 넣습니다.
+이 파일들은 이미 저장소 **<https://github.com/jungjaeyoon99/sp>** (`main`) 에 올라가 있고,
+`CNAME` 파일에 `jjy0205.site` 가 들어 있습니다. 저장소에서 남은 일은 Pages 를 켜는 것뿐입니다.
+
+1. 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `/ (root)`** → Save.
+2. 몇 분 뒤 `https://jjy0205.site` 로 열립니다. (커스텀 도메인은 `CNAME` 파일 덕분에 자동으로 잡힙니다.
+   안 잡히면 Settings → Pages → Custom domain 에 `jjy0205.site` 를 한 번 입력하세요.)
+3. DNS: `jjy0205.site` 의 A 레코드 4개를 GitHub Pages 주소로 맞춥니다.
+   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   (`www` 를 쓸 경우 `CNAME` → `jungjaeyoon99.github.io`)
+4. `Enforce HTTPS` 를 켭니다(인증서 발급까지 몇 분~몇 시간 걸릴 수 있습니다).
+
+> ⚠️ 같은 도메인(`jjy0205.site`)은 GitHub Pages 저장소 하나만 쓸 수 있습니다.
+> 다른 저장소가 이미 이 도메인을 쓰고 있다면 그쪽 Custom domain 을 먼저 비워야 합니다.
+> (지금 확인해 보니 `admin.`, `school.`, `link.`, `lol.`, `bot.` 서브도메인만 각각 쓰이고 있고,
+> 맨 도메인 `jjy0205.site` 를 쓰는 저장소는 없습니다.)
+
+파일을 직접 다시 올려야 할 때는:
+
+1. GitHub 에서 저장소를 열고 **Add file → Upload files** 로 `jjyphoto.png`, `slides/` 를 올립니다.
+2. `firebase-config.js` 도 같은 방법으로 올립니다.
 
 > `firebase-config.js` 는 공개되어도 되는 값입니다. 보안은 `database.rules.json` 이 담당합니다.
 > 그래도 저장소에 올리기 싫으면 `.gitignore` 에 넣고, GitHub Pages 에는 올리지 않고
@@ -236,6 +250,7 @@ python -m http.server 8000
 | 제출이 안 되고 권한 오류 | `database.rules.json` 을 콘솔에 게시하지 않음 |
 | 슬라이드 자리에 안내 박스가 나옴 | `slides/1.png` 등 파일이 없거나 `app.js` 의 `SLIDES` 목록과 이름이 다름 |
 | 사진 자리에 이름만 나옴 | `jjyphoto.png` 파일이 없음 |
+| 폼을 제출하면 "지금은 제출을 받을 수 없어요" | `firebase-config.js` 가 없거나 값이 예시 그대로임 |
 | IP 가 계속 `unknown` | 광고 차단기·프라이버시 브라우저가 `api.ipify.org` 를 막음 (정상 동작) |
 | 목록이 최신순이 아님 | `.indexOn` 이 규칙에 있는지, `createdAt` 이 숫자인지 확인 |
 
