@@ -84,9 +84,7 @@
 
     <ol class="steps">
       <li>Firebase Console → <strong>Realtime Database → 데이터</strong> 탭을 엽니다.</li>
-      <li><code>roles</code> 아래에 둘 중 한 가지를 추가합니다.<br>
-        방법 A: <code>roles/{위 UID}</code> 값 <code>"admin"</code><br>
-        방법 B: <code>roles/admin/{위 UID}</code> 값 <code>true</code></li>
+      <li><code>roles</code> 아래에 <code>roles/{위 UID}</code> 값을 <code>"admin"</code> 으로 추가합니다.</li>
       <li>아래 <strong>권한 다시 확인</strong> 을 누릅니다. (로그아웃했다가 다시 로그인해도 됩니다.)</li>
     </ol>
 
@@ -190,6 +188,7 @@
       </div>
       <p class="card__desc">
         사이트에 들어온 사람의 접속 IP 와 시각입니다(최신순). 방문자에게는 보이지 않고, 관리자만 볼 수 있습니다.
+        기록은 추가만 되고 수정·삭제는 되지 않습니다.
       </p>
 
       <div class="stats">
@@ -206,9 +205,6 @@
       <div class="list" id="accessList"></div>
       <p class="empty" id="accessEmpty" hidden>아직 접속 기록이 없습니다.</p>
 
-      <div class="settings__buttons access__buttons">
-        <button class="btn btn--ghost" type="button" id="accessClear">접속 기록 모두 지우기</button>
-      </div>
       <p class="status" id="accessStatus" role="status" aria-live="polite"></p>
     </section>
 

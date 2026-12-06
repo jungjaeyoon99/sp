@@ -134,8 +134,8 @@ LibreOffice Impress (무료):
 | `settings/mainPledges` | `["중계 온(ON) — 학습·소통 통합 웹 플랫폼", …]` | 누구나 | 관리자만 (`/admin/` → 주요 공약) |
 | `pledges/{id}` | 아래 표 참고 | 누구나 | 방문자는 **로그인 없이 새로 추가만**, 수정·삭제·상태 변경은 관리자만 |
 | `qna/{id}` | 아래 표 참고 | 누구나 | 방문자는 **로그인 없이 새로 추가만**, 답변·수정·삭제는 관리자만 |
-| `access/{id}` | `{ ip, createdAt }` | **관리자만** | 방문자는 새 기록만 추가, 삭제는 관리자만 |
-| `roles` | `{uid}: "admin"` 또는 `admin/{uid}: true` | 관리자만 | **콘솔에서만** (규칙은 `.write: false`), 8번 참고 |
+| `access/{id}` | `{ ip, createdAt }` | **관리자만** | 누구나 **새 기록만** 추가, 수정·삭제는 **아무도** 못 함(추가 전용) |
+| `roles` | `{uid}: "admin"` | 관리자만 | **콘솔에서만** (규칙은 `.write: false`), 8번 참고 |
 
 ### `pledges/{id}` (공약 제안)
 
@@ -167,6 +167,7 @@ LibreOffice Impress (무료):
 | `createdAt` | `1733500000000` | 접속 시각 (Firebase 서버 시간, 밀리초) |
 
 > `access` 는 **관리자만 읽을 수 있습니다.** 방문자는 자기 기록을 남길 수만 있고, 다른 사람의 IP 목록은 볼 수 없습니다.
+> 기록은 **추가 전용(append-only)** 입니다. 한 번 쌓인 기록은 방문자도 관리자도 수정하거나 지울 수 없습니다.
 
 ### 콘솔에서 직접 넣는 예시
 
@@ -227,7 +228,8 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 - 한 번 조회한 값은 그 브라우저 세션 동안 재사용합니다(제출할 때마다 다시 묻지 않음).
 - IP 조회가 실패해도 제출·접속 기록 자체는 정상적으로 저장됩니다.
 - 그래서 IP 는 "참고용"입니다. 도배하는 사람을 100% 찾아내는 용도로는 쓸 수 없습니다.
-- 접속 기록은 새로고침할 때마다 한 건씩 쌓입니다. `/admin/` → **접속 기록** 에서 **접속 기록 모두 지우기** 로 비울 수 있습니다.
+- 접속 기록은 새로고침할 때마다 한 건씩 쌓입니다. **추가 전용**이라 앱이나 관리자 콘솔에서는 지울 수 없습니다.
+  (꼭 지워야 한다면 Firebase 콘솔의 데이터 탭에서 직접 지웁니다. 콘솔은 보안 규칙을 거치지 않습니다.)
 
 ### 알아둘 점 (개인정보)
 
@@ -245,7 +247,7 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 | `feature` `.read: true` | 방문자도 스위치 값을 읽어야 섹션을 보여줄 수 있음 |
 | `feature/$flag` `.write` | 스위치는 `roles` 에 등록된 관리자만 바꿀 수 있음 |
 | `pledges`, `qna` `.read: true` | 목록을 보여주기 위해 누구나 읽기 가능 |
-| `.write` 의 **관리자** 부분 | `roles/{uid}` 가 `"admin"` **또는** `roles/admin/{uid}` 가 `true` 인 계정만 |
+| `.write` 의 **관리자** 부분 | `roles/{uid}` 값이 정확히 `"admin"` 인 계정만 |
 | `.write` 의 **방문자** 부분 `(!data.exists() && …)` | **로그인하지 않은 방문자도** 없던 항목을 새로 만들 때만 |
 | 방문자 생성 조건 `status === 'pending'` | 방문자가 몰래 `가능` 으로 만들 수 없음 |
 | 방문자 생성 조건 `!answer` | 방문자가 자기 질문에 답을 달 수 없음 |
@@ -256,7 +258,7 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 | `settings/mainPledges/$key` `.validate` | 각 공약은 문자열 1~120자 |
 | `settings/$other` `.validate: false` | `topText`·`bottomText`·`mainPledges` 외의 키는 거부 |
 | `access` `.read` | **관리자만** — 방문자는 다른 사람의 IP 를 읽을 수 없음 |
-| `access/$id` `.write` | 로그인 없이 **새 기록만** 추가 가능, 수정·삭제는 관리자만 |
+| `access/$id` `.write` | `!data.exists() && newData.exists()` — 로그인 없이 **새 기록만** 추가할 수 있고, 수정·삭제는 **관리자도 불가**(추가 전용) |
 | `access/$id` `.validate` | `ip`(1~45자 문자열)와 `createdAt`(숫자) 필수, 다른 필드는 `$other` 로 거부 |
 | `.indexOn: ["createdAt"]` | 최신순 정렬을 빠르게 (없으면 콘솔에 경고가 뜸) |
 | `roles` `.read` | 관리자만 관리자 목록을 읽을 수 있음 |
@@ -282,9 +284,7 @@ firebase.database().ref('pledges').orderByChild('createdAt').limitToLast(100)
 
 ### 8-2. `roles` 에 관리자로 등록하기
 
-Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중 한 가지** 방법으로 넣습니다.
-
-방법 A — `roles/{uid}` 에 문자열 `"admin"` (다른 프로젝트에서 쓰던 방식):
+Realtime Database → **데이터** 탭 → `roles` 옆 `+` → `roles/{uid}` 에 문자열 `"admin"` 을 넣습니다.
 
 ```json
 {
@@ -292,18 +292,9 @@ Realtime Database → **데이터** 탭 → `roles` 옆 `+` → 아래 **둘 중
 }
 ```
 
-방법 B — `roles/admin/{uid}` 에 `true`:
-
-```json
-{
-  "admin": {
-    "AbCdEf123…": true
-  }
-}
-```
-
-두 방법 모두 규칙에서 똑같이 관리자로 인정되고, 섞어 써도 됩니다.
-관리자를 해제하려면 그 값을 지우면 됩니다(방법 A 는 `"admin"` 삭제, 방법 B 는 `true` 삭제).
+관리자 판정은 **이 한 가지 형태만** 인정합니다. `roles/{uid}` 값이 정확히 `"admin"` 이어야 하며,
+`roles/admin/{uid}: true` 같은 다른 형태는 규칙에서도 관리자 콘솔에서도 관리자로 인정되지 않습니다.
+관리자를 해제하려면 그 값을 지우면 됩니다(`"admin"` 삭제).
 
 > 콘솔에서 직접 고치기 때문에 `.write: false` 여도 저장됩니다. 콘솔은 보안 규칙을 거치지 않습니다.
 
@@ -345,7 +336,7 @@ Firebase 설정은 루트의 `firebase-config.js`(`window.FIREBASE_CONFIG`)를 �
    - **기능 스위치** — `feature/pledge`, `feature/QandA` 를 각각 켜고 끕니다. 끄면 방문자 사이트에서 그 섹션이 바로 사라집니다.
    - **사이트 문구 설정** — 맨 위 띠(`settings/topText`)와 맨 아래 문구(`settings/bottomText`)를 고칩니다. 비우고 저장하면 기본 문구로 돌아갑니다.
    - **주요 공약** — 히어로 바로 아래 `1.` `2.` `3.` 카드의 내용을 고치고, `+ 공약 추가` / `삭제` 로 개수를 바꿉니다. (최대 12개, 한 줄 120자)
-   - **접속 기록** — 총 접속 수·고유 IP 수와 최신순 IP·시각 목록을 봅니다. `접속 기록 모두 지우기` 로 비울 수 있습니다.
+   - **접속 기록** — 총 접속 수·고유 IP 수와 최신순 IP·시각 목록을 봅니다. 기록은 **추가 전용**이라 볼 수만 있고 지울 수는 없습니다.
    - **공약 제안** — 최신순 목록에서 `가능` / `불가능` / `검토 중` 으로 상태를 바꾸고, `삭제` 로 지웁니다.
    - **질문과 답변** — 최신순 목록에서 답변을 쓰고 `답변 저장`, 질문 자체는 `삭제`. 답변을 비우고 저장하면 답변이 지워집니다(확인 창이 뜹니다).
 5. 오른쪽 위 **로그아웃** 으로 나갑니다. 같은 브라우저는 로그인 상태가 유지되니, 공용 기기에서는 꼭 로그아웃하세요.
@@ -424,7 +415,7 @@ python -m http.server 8000
 | IP 가 계속 `unknown` | 광고 차단기·프라이버시 브라우저가 `api.ipify.org` 를 막음 (정상 동작) |
 | 목록이 최신순이 아님 | `.indexOn` 이 규칙에 있는지, `createdAt` 이 숫자인지 확인 |
 | 관리자 콘솔에서 답변·상태 변경이 `PERMISSION_DENIED` | 로그인한 계정의 UID 가 `roles` 에 없음 → 8번 보고 등록 |
-| 방문자 제출은 되는데 관리자만 안 됨 | `roles/{uid}: "admin"` 또는 `roles/admin/{uid}: true` 의 키 이름(UID)이 맞는지 확인 |
+| 방문자 제출은 되는데 관리자만 안 됨 | `roles/{uid}` 값이 정확히 `"admin"` 인지, 키 이름(UID)이 맞는지 확인 (`roles/admin/{uid}: true` 형태는 이제 인정되지 않음) |
 | 관리자 로그인이 `auth/invalid-credential` | Firebase Authentication → Users 에 그 이메일 계정이 있는지, 비밀번호가 맞는지 확인 |
 | 관리자 로그인이 `auth/operation-not-allowed` | Authentication → Sign-in method 에서 **이메일/비밀번호** 를 사용 설정 |
 | 관리자 로그인이 `auth/unauthorized-domain` | Authentication → Settings → 승인된 도메인 에 `sp.jjy0205.site` 추가 |
@@ -450,7 +441,7 @@ python -m http.server 8000
 | 접속 기록 표에 보여줄 최대 줄 수 | `admin/admin.js` | `var MAX_ACCESS_ROWS = 200;` |
 | 관리자 콘솔 색·여백 | `admin/admin.css` | 맨 위 `:root` 안의 값들 |
 | 관리자 콘솔 문구 | `admin/index.html` | 각 `.card__title`, `.card__desc` |
-| 관리자 판정 기준 | `admin/admin.js` | `checkAdmin()` (지금은 `roles` 만 봄) |
+| 관리자 판정 기준 | `admin/admin.js` | `checkAdmin()` (지금은 `roles/{uid} === 'admin'` 만 봄) |
 
 ---
 

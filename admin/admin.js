@@ -3,8 +3,7 @@
    - 클래식 스크립트(classic script)입니다. import/export 없음.
    - Firebase SDK v10 compat + ../firebase-config.js 를 먼저 불러옵니다.
    - 로그인: Firebase Authentication 이메일/비밀번호
-   - 권한: Realtime Database 의 roles/{uid} === 'admin'
-           또는 roles/admin/{uid} === true 인 계정만
+   - 권한: Realtime Database 의 roles/{uid} === 'admin' 인 계정만
    - 사용자 데이터는 전부 textContent 로만 화면에 넣습니다(innerHTML 사용 안 함).
    ========================================================= */
 
@@ -225,7 +224,6 @@
     els.accessCount = $('accessCount');
     els.accessTotal = $('accessTotal');
     els.accessUnique = $('accessUnique');
-    els.accessClear = $('accessClear');
     els.accessStatus = $('accessStatus');
   }
 
@@ -242,7 +240,6 @@
     if (els.mainPledgeAdd) els.mainPledgeAdd.addEventListener('click', onMainPledgeAdd);
     if (els.mainPledgeSave) els.mainPledgeSave.addEventListener('click', onMainPledgeSave);
     if (els.mainPledgeReset) els.mainPledgeReset.addEventListener('click', onMainPledgeReset);
-    if (els.accessClear) els.accessClear.addEventListener('click', onAccessClear);
 
     FLAGS.forEach(function (flag) {
       var button = $(flag.button);
@@ -432,41 +429,21 @@
     });
   }
 
-  // roles/{uid} === 'admin'  또는  roles/admin/{uid} === true 이면 관리자.
+  // roles/{uid} === 'admin' 이면 관리자. (다른 형태의 관리자 표기는 인정하지 않습니다)
   // roles 는 관리자만 읽을 수 있으므로, 권한이 없으면 PERMISSION_DENIED 가 납니다.
   function checkAdmin(uid) {
-    function attempt(path) {
-      return db.ref(path).once('value').then(
+    return db
+      .ref('roles/' + uid)
+      .once('value')
+      .then(
         function (snap) {
-          return { value: snap.val() };
+          return { admin: snap.val() === 'admin' };
         },
         function (err) {
-          return { error: err };
+          if (err && err.code === 'PERMISSION_DENIED') return { admin: false };
+          return { admin: false, error: err };
         }
       );
-    }
-
-    return Promise.all([attempt('roles/' + uid), attempt('roles/admin/' + uid)]).then(function (results) {
-      var direct = results[0];
-      var nested = results[1];
-
-      if (direct.value === 'admin' || nested.value === true) {
-        return { admin: true };
-      }
-
-      var errors = [];
-      if (direct.error) errors.push(direct.error);
-      if (nested.error) errors.push(nested.error);
-
-      if (!errors.length) return { admin: false };
-
-      var allDenied = errors.every(function (err) {
-        return err && err.code === 'PERMISSION_DENIED';
-      });
-      if (allDenied) return { admin: false };
-
-      return { admin: false, error: errors[0] };
-    });
   }
 
   /* ─────────────── 콘솔 시작 ─────────────── */
@@ -1129,6 +1106,8 @@
   }
 
   /* ─────────────── 접속 기록 (access) ─────────────── */
+  // /access 는 추가 전용(append-only)입니다. 새 기록은 누구나 남길 수 있지만
+  // 규칙에서 수정·삭제를 막아 두었으므로 콘솔에서는 읽기만 합니다.
 
   function watchAccess() {
     var ref = db.ref('access');
@@ -1195,31 +1174,6 @@
     meta.appendChild(metaPair('접속 시각', formatDate(item.createdAt)));
     row.appendChild(meta);
     return row;
-  }
-
-  function onAccessClear() {
-    if (!db) return;
-
-    var count = els.accessCount ? els.accessCount.textContent : '';
-    var ok = window.confirm(
-      '접속 기록 ' + count + '건을 모두 지울까요?\n되돌릴 수 없습니다.'
-    );
-    if (!ok) return;
-
-    if (els.accessClear) els.accessClear.disabled = true;
-    setStatus(els.accessStatus, '접속 기록을 지우는 중…');
-
-    db.ref('access')
-      .remove()
-      .then(function () {
-        setStatus(els.accessStatus, '접속 기록을 모두 지웠습니다.', 'ok');
-      })
-      .catch(function (err) {
-        setStatus(els.accessStatus, '지우지 못했습니다. ' + describeError(err), 'error');
-      })
-      .then(function () {
-        if (els.accessClear) els.accessClear.disabled = false;
-      });
   }
 
   /* ─────────────── 오류 문구 ─────────────── */
