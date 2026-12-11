@@ -1054,7 +1054,7 @@ textarea {
 
 input[type="text"]::placeholder,
 textarea::placeholder {
-  color: #8b8175;
+  color: #7c7368;
 }
 
 input[type="text"]:focus,

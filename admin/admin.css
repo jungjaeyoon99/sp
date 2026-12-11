@@ -272,7 +272,7 @@ textarea {
 
 .field input::placeholder,
 .textarea::placeholder {
-  color: #8b8175;
+  color: #7c7368;
 }
 
 .field input:focus,
