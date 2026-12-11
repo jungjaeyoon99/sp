@@ -20,6 +20,10 @@
   var DEFAULT_TOP_TEXT = '기호 6번 정재윤';
   var DEFAULT_BOTTOM_TEXT = '크리스마스엔 기호 6번 정재윤';
 
+  // 중계 온(ON) — 지금도 실제로 돌아가는 학생 플랫폼 주소입니다.
+  // 주소를 바꿀 때는 이 한 곳만 고치면 됩니다. (HTML 의 href 는 JS 가 켜지기 전 예비값)
+  var ON_PLATFORM_URL = 'https://junggye.jjy0205.site/';
+
   // 주요 공약 기본값 (settings/mainPledges 가 비어 있을 때)
   var DEFAULT_MAIN_PLEDGES = [
     '중계 온(ON) — 학습·소통 통합 웹 플랫폼',
@@ -182,7 +186,20 @@
     revealObserver.observe(node);
   }
 
-  /* ─────────────── 1. 히어로 스크롤 효과 ─────────────── */
+  /* ─────────────── 0-2. 중계 온(ON) 링크 ─────────────── */
+
+  // 히어로·공약 1·QR 의 링크를 한 곳(ON_PLATFORM_URL)에서 맞춥니다.
+  function initOnPlatform() {
+    var links = document.querySelectorAll('[data-on-link]');
+    Array.prototype.forEach.call(links, function (link) {
+      if (!link || typeof link.setAttribute !== 'function') return;
+      link.setAttribute('href', ON_PLATFORM_URL);
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener');
+    });
+  }
+
+    /* ─────────────── 1. 히어로 스크롤 효과 ─────────────── */
 
   function initHero() {
     var hero = document.getElementById('hero');
@@ -1131,6 +1148,7 @@
   /* ─────────────── 시작 ─────────────── */
 
   function start() {
+    initOnPlatform();
     initReveal();
     initHero();
     initSlides();
