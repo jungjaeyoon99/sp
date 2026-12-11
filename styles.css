@@ -720,8 +720,8 @@ html.js-reveal [data-reveal].is-revealed {
 }
 
 .on__qr img {
-  width: 84px;
-  height: 84px;
+  width: 96px;
+  height: 96px;
   flex: 0 0 auto;
   padding: 6px;
   background: var(--white);
@@ -1410,8 +1410,8 @@ textarea {
   }
 
   .on__qr img {
-    width: 96px;
-    height: 96px;
+    width: 116px;
+    height: 116px;
   }
 
   .slide__frame {
@@ -1444,8 +1444,8 @@ textarea {
   }
 
   .on__qr img {
-    width: 76px;
-    height: 76px;
+    width: 88px;
+    height: 88px;
   }
 }
 
