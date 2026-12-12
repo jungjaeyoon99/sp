@@ -9,12 +9,14 @@
 
   /* ─────────────── 설정 (여기만 고치면 됩니다) ─────────────── */
 
-  // 발표 슬라이드는 slides/1.gif, slides/2.gif, … 를 순서대로 찾아서 자동으로 셉니다.
-  // (gif 가 없으면 slides/1.png 부터 png 로 찾습니다. 최대 SLIDE_MAX 장까지.)
+  // 발표 슬라이드는 slides/1.jpg, slides/2.jpg, … 를 순서대로 찾아서 자동으로 셉니다.
+  // (jpg 가 없으면 jpeg → png → gif 순서로 찾습니다. 최대 SLIDE_MAX 장까지.)
   // slides/manifest.json 이 있으면 그 목록을 먼저 씁니다.
   var SLIDE_PATH = 'slides/';
   var SLIDE_MAX = 30; // 자동으로 찾을 최대 장수
   var SLIDE_MANIFEST = SLIDE_PATH + 'manifest.json';
+  // 1번 파일을 찾을 때 확인하는 확장자 순서 (앞에서부터)
+  var SLIDE_EXTS = ['jpg', 'jpeg', 'png', 'gif'];
 
   // 맨 위 띠 / 맨 아래 문구의 기본값 (Firebase settings 값이 없을 때)
   var DEFAULT_TOP_TEXT = '기호 6번, 로딩 없이 바로 실행';
@@ -372,16 +374,22 @@
     });
   }
 
+  // 1.jpg → 1.jpeg → 1.png → 1.gif 순서로 첫 장이 있는 확장자를 찾고,
+  // 그 확장자로 2, 3, 4 … 를 이어서 확인합니다. 하나도 없으면 빈 목록.
   function detectSlides() {
     return readManifest().then(function (fromManifest) {
       if (fromManifest) return fromManifest;
-      return probeUrl(SLIDE_PATH + '1.gif').then(function (hasGif) {
-        if (hasGif) return probeChain('gif');
-        return probeUrl(SLIDE_PATH + '1.png').then(function (hasPng) {
-          if (hasPng) return probeChain('png');
-          return [];
+
+      function probeExt(i) {
+        if (i >= SLIDE_EXTS.length) return Promise.resolve([]);
+        var ext = SLIDE_EXTS[i];
+        return probeUrl(SLIDE_PATH + '1.' + ext).then(function (found) {
+          if (found) return probeChain(ext);
+          return probeExt(i + 1);
         });
-      });
+      }
+
+      return probeExt(0);
     });
   }
 
@@ -568,7 +576,7 @@
 
       if (!total) {
         total = 1;
-        var empty = buildSlide(SLIDE_PATH + '1.gif', 0);
+        var empty = buildSlide(SLIDE_PATH + '1.jpg', 0);
         empty.classList.add('is-missing');
       } else {
         list.forEach(function (src, i) {
