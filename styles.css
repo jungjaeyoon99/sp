@@ -1023,6 +1023,11 @@ html.js-reveal [data-reveal].is-revealed {
   height: auto;
 }
 
+/* 홈 화면은 로그인·회원가입 아래에 (한 줄일 땐 같은 폭으로) */
+.on__window--home {
+  grid-column: 1 / -1;
+}
+
 .on__figcaption {
   grid-column: 1 / -1;
   font-size: 0.74rem;
@@ -1632,6 +1637,12 @@ textarea {
     gap: 16px;
     margin: 28px -20px 0;
     align-items: start;
+  }
+
+  /* 두 칸일 때만 홈 화면을 가운데로, 폰 화면처럼 살짝 크게 (원본 비율 유지) */
+  .on__window--home {
+    justify-self: center;
+    width: min(100%, 460px);
   }
 
   .on__cta {
