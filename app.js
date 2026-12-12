@@ -17,7 +17,7 @@
   var SLIDE_MANIFEST = SLIDE_PATH + 'manifest.json';
 
   // 맨 위 띠 / 맨 아래 문구의 기본값 (Firebase settings 값이 없을 때)
-  var DEFAULT_TOP_TEXT = '기호 6번 정재윤';
+  var DEFAULT_TOP_TEXT = '기호 6번, 로딩 없이 바로 실행';
   var DEFAULT_BOTTOM_TEXT = '크리스마스엔 기호 6번 정재윤';
 
   // 중계 온(ON) — 지금도 실제로 돌아가는 학생 플랫폼 주소입니다.

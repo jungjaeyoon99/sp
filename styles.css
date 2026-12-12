@@ -287,6 +287,53 @@ a {
   color: var(--muted);
 }
 
+.hero__tagline--sub {
+  margin-top: 4px;
+  font-size: clamp(0.82rem, 3.1vw, 0.92rem);
+  font-weight: 700;
+  color: var(--deep-orange);
+  letter-spacing: -0.01em;
+}
+
+/* 히어로 상태 칩 — 지금 돌아가고 있다는 신호 (은은한 펄스) */
+.hero__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 6px 13px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--deep-green);
+  background: rgba(220, 232, 216, 0.72);
+  border: 1px solid rgba(36, 83, 68, 0.18);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.hero__live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--deep-green);
+  box-shadow: 0 0 0 0 rgba(36, 83, 68, 0.4);
+  animation: live-pulse 2.6s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(36, 83, 68, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(36, 83, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(36, 83, 68, 0);
+  }
+}
+
 /* 히어로 보조 버튼 — 중계 온(ON) 바로가기 (liquid glass, 밝은 배경용) */
 .hero__cta {
   display: inline-flex;
@@ -481,6 +528,93 @@ html.js-reveal [data-reveal].is-revealed {
   margin-top: 8px;
 }
 
+.pledges-main__desc {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ── 흐름 띠: 너의 의견 → 중계 ON → 학교 변화 ─────────────── */
+
+.flow {
+  margin-top: 26px;
+  padding: 18px 18px 16px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 34px -30px rgba(58, 42, 28, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.flow__title {
+  font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.flow__steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--deep-green);
+  background: var(--sage);
+  border: 1px solid rgba(36, 83, 68, 0.14);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.flow__step--live {
+  color: var(--white);
+  background: var(--orange);
+  border-color: var(--orange);
+  box-shadow: 0 12px 24px -18px rgba(168, 53, 24, 0.9);
+}
+
+.flow__k {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.62;
+}
+
+.flow__sep {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--beige);
+  list-style: none;
+}
+
+.flow__caption {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.flow__caption strong {
+  font-weight: 800;
+  color: var(--deep-orange);
+}
+
 .pledges-main__list {
   display: flex;
   flex-direction: column;
@@ -651,6 +785,66 @@ html.js-reveal [data-reveal].is-revealed {
   color: var(--deep-orange);
   background: #fbe6de;
   border-color: rgba(168, 53, 24, 0.14);
+}
+
+/* 중계 온(ON) 최신 기능 — 번호가 붙은 카드 목록 */
+.on__features {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.on__feature {
+  padding: 14px 15px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(221, 213, 201, 0.9);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s var(--ease-soft);
+}
+
+.on__feature:hover {
+  background: var(--white);
+  border-color: rgba(250, 97, 45, 0.32);
+  transform: translateY(-2px);
+}
+
+.on__feature-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.on__feature-no {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--deep-orange);
+}
+
+.on__feature-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.on__feature-desc {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  line-height: 1.66;
+  color: var(--warm-gray);
+}
+
+.on__feature-desc strong {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .on__actions {
@@ -1386,6 +1580,37 @@ textarea {
     font-size: 1.1rem;
   }
 
+  .flow {
+    margin-top: 30px;
+    padding: 22px 24px 20px;
+  }
+
+  .flow__steps {
+    gap: 10px;
+  }
+
+  .on__features {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .on__feature:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .on__feature {
+    padding: 16px 18px;
+  }
+
+  .on__feature-title {
+    font-size: 0.98rem;
+  }
+
+  .on__feature-desc {
+    font-size: 0.86rem;
+  }
+
   .on {
     padding: 44px 32px 32px;
   }
@@ -1464,6 +1689,11 @@ textarea {
   .hero__tagline {
     margin-top: 10px;
   }
+
+  .hero__live {
+    margin: 0 0 8px;
+    padding: 5px 11px;
+  }
 }
 
 /* ── 움직임 줄이기 ─────────────────────────────────────── */
@@ -1489,7 +1719,8 @@ textarea {
   }
 
   .hero__stage::before,
-  .hero__photo {
+  .hero__photo,
+  .hero__live-dot {
     animation: none;
   }
 
