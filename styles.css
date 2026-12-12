@@ -208,8 +208,8 @@ a {
 
 .hero__photo {
   position: relative;
-  /* 후보 사진 원본 비율(413 × 531) 그대로 — 잘림 없이 조금 크게 */
-  width: min(50vw, 216px);
+  /* 후보 사진 원본 비율(413 × 531) 그대로 — 잘림 없이 크게 */
+  width: min(60vw, 246px);
   aspect-ratio: 413 / 531;
   margin: 22px auto 20px;
   padding: 7px;
@@ -961,7 +961,7 @@ html.js-reveal [data-reveal].is-revealed {
   grid-template-columns: 1fr;
   gap: 14px;
   /* 카드 여백을 조금 넘겨 써서 사진을 살짝만 크게 (원본 비율 유지) */
-  margin: 24px -12px 0;
+  margin: 24px -16px 0;
 }
 
 .on__window {
@@ -1630,7 +1630,7 @@ textarea {
   .on__preview {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin: 28px -16px 0;
+    margin: 28px -20px 0;
     align-items: start;
   }
 
@@ -1657,8 +1657,12 @@ textarea {
   }
 
   .hero__photo {
-    width: 236px;
+    width: 268px;
     margin: 18px auto 16px;
+  }
+
+  .hero__cta {
+    margin-top: 20px;
   }
 
   .banner__text {
@@ -1679,40 +1683,93 @@ textarea {
   }
 }
 
-/* 낮은 화면: 히어로가 잘리지 않게 사진을 줄입니다. */
+/* 낮은 화면: 사진을 줄이되 최대한 크게, 버튼까지 한 화면에. */
 @media (max-height: 700px) {
   .hero__photo {
-    width: min(38vw, 24vh, 150px);
-    margin: 16px auto 14px;
+    width: min(58vw, 31.5vh, 215px);
+    margin: 12px auto 10px;
   }
 
   .hero__cta {
-    margin-top: 16px;
+    margin-top: 12px;
     padding: 11px 18px;
   }
 
   .hero__tagline {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
   .hero__live {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     padding: 5px 11px;
+  }
+
+  .hero__hint {
+    bottom: 8px;
+    font-size: 0.72rem;
+  }
+}
+
+/* 아주 낮은 화면: 사진을 한 단계 더 줄여 힌트와 겹치지 않게 */
+@media (max-height: 660px) {
+  .hero__photo {
+    width: min(58vw, 30vh, 200px);
+  }
+}
+
+@media (max-height: 600px) {
+  .hero__photo {
+    width: min(58vw, 25vh, 155px);
+    margin: 10px auto 8px;
   }
 }
 
 /* 가로로 긴 낮은 화면(작은 노트북·태블릿 가로): 히어로 버튼까지 다 보이게 */
 @media (max-height: 700px) and (min-width: 720px) {
   .hero__photo {
-    width: min(20vh, 130px);
+    width: min(23vh, 170px);
   }
 }
 
 /* 노트북처럼 높이가 조금 낮은 화면: 사진이 커진 만큼 히어로가 넘치지 않게 */
 @media (min-height: 701px) and (max-height: 780px) {
   .hero__photo {
-    width: min(38vw, 24vh, 148px);
-    margin: 16px auto 14px;
+    width: min(58vw, 30vh, 205px);
+    margin: 14px auto 12px;
+  }
+
+  .hero__cta {
+    margin-top: 20px;
+  }
+
+  .hero__hint {
+    bottom: 12px;
+  }
+}
+
+@media (min-height: 701px) and (max-height: 780px) and (min-width: 720px) {
+  .hero__photo {
+    width: min(30vh, 210px);
+  }
+}
+
+/* 800px 안팎 노트북 화면: 사진은 크게, 힌트와는 떨어지게 */
+@media (min-height: 781px) and (max-height: 880px) and (min-width: 720px) {
+  .hero__photo {
+    width: min(30vh, 240px);
+  }
+
+  .hero__tagline {
+    margin-top: 12px;
+  }
+
+  .hero__cta {
+    margin-top: 16px;
+  }
+
+  .hero__hint {
+    bottom: 6px;
+    font-size: 0.7rem;
   }
 }
 
