@@ -844,7 +844,8 @@ html.js-reveal [data-reveal].is-revealed {
 .on__feature-desc strong {
   font-weight: 700;
   color: var(--ink);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .on__actions {
