@@ -392,31 +392,101 @@ a {
   color: var(--deep-orange);
 }
 
+/* ── 히어로 하단 스크롤 안내 (큰 알약 배지 + 양옆 아래 화살표) ── */
+
 .hero__hint {
   position: absolute;
-  bottom: 26px;
   left: 0;
   right: 0;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--muted);
-  animation: hint-bob 2.2s ease-in-out infinite;
+  bottom: 22px;
+  /* left/right 0 + margin auto 로 가운데 정렬 — transform 은 애니메이션 전용으로 비워 둡니다. */
+  width: fit-content;
+  margin-inline: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 28px);
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 97, 45, 0.26);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(253, 244, 238, 0.95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 16px 32px -22px rgba(168, 53, 24, 0.5),
+    0 0 0 4px rgba(250, 97, 45, 0.05);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hint-bob 2.6s ease-in-out infinite;
+  transition: opacity 0.25s linear;
 }
 
-.hero__hint span {
+/* 배지 테두리에서 은은하게 퍼지는 오렌지 링 */
+.hero__hint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: hint-ring 2.6s ease-out infinite;
+}
+
+.hero__hint-label {
   display: inline-block;
-  margin-left: 2px;
+  padding-bottom: 1px;
+}
+
+/* 양옆 아래 화살표 — 폰트 대신 SVG 라 어떤 기기에서도 또렷합니다. */
+.hero__hint-ico {
+  flex: none;
+  width: 1.02em;
+  height: 1.02em;
+  color: var(--orange);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95));
+  animation: hint-arrow 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.hero__hint-ico--right {
+  animation-delay: 0.16s;
 }
 
 @keyframes hint-bob {
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.65;
   }
   50% {
     transform: translateY(5px);
+  }
+}
+
+@keyframes hint-arrow {
+  0%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.72;
+  }
+  55% {
+    transform: translateY(3px);
     opacity: 1;
+  }
+}
+
+@keyframes hint-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(250, 97, 45, 0.34);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 13px rgba(250, 97, 45, 0);
+    opacity: 0;
   }
 }
 
@@ -1696,6 +1766,15 @@ textarea {
 
 /* 낮은 화면: 사진을 줄이되 최대한 크게, 버튼까지 한 화면에. */
 @media (max-height: 700px) {
+  .hero__stage {
+    /* 키운 스크롤 안내 배지가 히어로 내용과 겹치지 않게 아래 여백을 둡니다. */
+    padding-bottom: 56px;
+  }
+
+  .hero__content {
+    margin-bottom: 18px;
+  }
+
   .hero__photo {
     width: min(58vw, 31.5vh, 215px);
     margin: 12px auto 10px;
@@ -1716,8 +1795,10 @@ textarea {
   }
 
   .hero__hint {
-    bottom: 8px;
-    font-size: 0.72rem;
+    bottom: 10px;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 1rem;
   }
 }
 
@@ -1738,14 +1819,16 @@ textarea {
 /* 가로로 긴 낮은 화면(작은 노트북·태블릿 가로): 히어로 버튼까지 다 보이게 */
 @media (max-height: 700px) and (min-width: 720px) {
   .hero__photo {
-    width: min(23vh, 170px);
+    /* 키운 스크롤 안내 배지 자리를 비워 둡니다. */
+    width: min(21vh, 168px);
   }
 }
 
 /* 노트북처럼 높이가 조금 낮은 화면: 사진이 커진 만큼 히어로가 넘치지 않게 */
 @media (min-height: 701px) and (max-height: 780px) {
   .hero__photo {
-    width: min(58vw, 30vh, 205px);
+    /* 화면이 낮을수록 사진을 더 줄여, 키운 스크롤 안내 배지와 겹치지 않게 */
+    width: min(58vw, 30vh, 205px, calc(100vh - 546px));
     margin: 14px auto 12px;
   }
 
@@ -1754,13 +1837,16 @@ textarea {
   }
 
   .hero__hint {
-    bottom: 12px;
+    bottom: 10px;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 1rem;
   }
 }
 
 @media (min-height: 701px) and (max-height: 780px) and (min-width: 720px) {
   .hero__photo {
-    width: min(30vh, 210px);
+    width: min(30vh, 210px, calc(100vh - 546px));
   }
 }
 
@@ -1780,7 +1866,19 @@ textarea {
 
   .hero__hint {
     bottom: 6px;
-    font-size: 0.7rem;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 1rem;
+  }
+}
+
+/* 아주 낮은 가로 화면(폰 가로 등): 안내 배지를 하단에 붙여 내용과의 겹침을 최소화 */
+@media (max-height: 480px) {
+  .hero__hint {
+    bottom: 4px;
+    gap: 7px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
   }
 }
 
@@ -1819,7 +1917,17 @@ textarea {
 
   .hero__hint {
     position: static;
-    margin-top: 40px;
+    width: fit-content;
+    margin: 40px auto 0;
+    animation: none;
+  }
+
+  .hero__hint::before {
+    display: none;
+  }
+
+  .hero__hint-ico,
+  .hero__hint-ico--right {
     animation: none;
   }
 
