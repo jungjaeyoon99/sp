@@ -1286,6 +1286,13 @@ textarea {
   color: var(--muted);
 }
 
+.notice {
+  margin: 4px 0 16px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .submit {
   width: 100%;
   padding: 14px 18px;
